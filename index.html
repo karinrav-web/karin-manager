@@ -519,6 +519,7 @@
   .goal-row[draggable="true"] { cursor: default; }
   .goal-row.dragging { opacity: 0.4; }
   .goal-row.drag-over { outline: 2px dashed var(--accent); outline-offset: 2px; }
+  .goal-lane.lane-drop { outline: 2px dashed var(--accent); outline-offset: 3px; }
   .report-proj-name { flex:1; font-size:14px; font-weight:500; }
   .report-proj-meta { font-size:12px; color:var(--text3); display:flex; gap:14px; }
   .report-proj-meta span { display:flex; align-items:center; gap:4px; }
@@ -3178,12 +3179,33 @@ function goalDragStart(e, id) {
   dragGoalId = id; e.dataTransfer.effectAllowed = 'move';
   setTimeout(() => { const el = document.querySelector(`.goal-row[data-id="${id}"]`); if (el) el.classList.add('dragging'); }, 0);
 }
-function goalDragEnd(e) { document.querySelectorAll('.goal-row').forEach(el => { el.classList.remove('dragging'); el.classList.remove('drag-over'); }); }
+function goalDragEnd(e) { document.querySelectorAll('.goal-row').forEach(el => { el.classList.remove('dragging'); el.classList.remove('drag-over'); }); document.querySelectorAll('.goal-lane.lane-drop').forEach(el => el.classList.remove('lane-drop')); }
+// Drag a tile between lanes (2026-11-22): into "לסגור היום" pins it (same as 🔥),
+// out of it to another lane unpins it. Returns true if the pin changed.
+function goalLaneKind(el) { const l = el && el.closest && el.closest('.goal-lane'); return !l ? null : l.classList.contains('lane-now') ? 'now' : 'other'; }
+function applyLaneMove(id, kind) {
+  const p = state.projects.find(x => String(x.id) === String(id)); if (!p || !kind) return false;
+  const want = kind === 'now';
+  if (want === isCloseToday(p)) return false;
+  p.closeToday = { date: todayStr(), on: want, at: Date.now() };
+  return true;
+}
+function goalLaneOver(e) { if (dragGoalId === null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; e.currentTarget.classList.add('lane-drop'); }
+function goalLaneLeave(e) { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('lane-drop'); }
+function goalLaneDrop(e) {
+  e.preventDefault(); e.currentTarget.classList.remove('lane-drop');
+  if (dragGoalId === null) return;
+  const changed = applyLaneMove(dragGoalId, goalLaneKind(e.currentTarget));
+  dragGoalId = null;
+  if (changed) { save(); renderReport(); }
+}
 function goalDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; e.currentTarget.classList.add('drag-over'); }
 function goalDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
 function goalDrop(e, targetId) {
-  e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+  e.preventDefault(); e.stopPropagation(); e.currentTarget.classList.remove('drag-over');
+  document.querySelectorAll('.goal-lane.lane-drop').forEach(el => el.classList.remove('lane-drop'));
   if (dragGoalId === null || dragGoalId === targetId) return;
+  const laneChanged = applyLaneMove(dragGoalId, goalLaneKind(e.currentTarget));
   const sorted = [...state.projects]
     .filter(p => p.stage === 'edit' && !goalDoneToday(p))
     .sort((a,b) => {
@@ -3195,7 +3217,7 @@ function goalDrop(e, targetId) {
     });
   const srcIdx = sorted.findIndex(p => p.id === dragGoalId);
   const tgtIdx = sorted.findIndex(p => p.id === targetId);
-  if (srcIdx < 0 || tgtIdx < 0) return;
+  if (srcIdx < 0 || tgtIdx < 0) { dragGoalId = null; if (laneChanged) { save(); renderReport(); } return; }
   sorted.splice(tgtIdx, 0, sorted.splice(srcIdx, 1)[0]);
   sorted.forEach((p, i) => { const proj = state.projects.find(x => x.id === p.id); if (proj) proj.priorityOrder = i; });
   dragGoalId = null; save(); renderReport();
@@ -3324,14 +3346,14 @@ function renderReport(opts = {}) {
   const laneNow = activeGoalProjects.filter(isNow);
   const laneGoal = activeGoalProjects.filter(p => !isNow(p) && (p.goalDaily||0) > 0);
   const laneFree = activeGoalProjects.filter(p => !isNow(p) && !((p.goalDaily||0) > 0));
-  const lane = (cls, title, list, empty, extra = '') => `<div class="goal-lane ${cls}">
+  const lane = (cls, title, list, empty, extra = '') => `<div class="goal-lane ${cls}" ondragover="goalLaneOver(event)" ondragleave="goalLaneLeave(event)" ondrop="goalLaneDrop(event)">
       <div class="gl-head"><span>${title}</span><span class="gl-count">${list.length}</span></div>
       ${list.length ? list.map(p => goalRow(p, true)).join('') : `<div class="gl-empty">${empty}</div>`}
       ${extra}
     </div>`;
   const doneBlock = doneGoalProjects.length ? `<div class="gl-head gl-done" style="margin-top:8px;"><span>✓ הושלם היום</span><span class="gl-count">${doneGoalProjects.length}</span></div>${doneGoalProjects.map(p => goalRow(p, false)).join('')}` : '';
   const goalRows = editProjects.length === 0 ? '<div class="report-empty">אין פרויקטים בעריכה כרגע</div>' : `<div class="goal-lanes">
-      ${lane('lane-now', '🔥 לסגור היום', laneNow, 'לחצי על 🔥 בכרטיס כדי להעביר אותו לכאן')}
+      ${lane('lane-now', '🔥 לסגור היום', laneNow, 'גררי לכאן כרטיס, או לחצי עליו על 🔥')}
       ${lane('lane-goal', '🎯 בעבודה היום', laneGoal, 'עוד לא נקבעו יעדים להיום')}
       ${lane('lane-free', 'בלי יעד היום', laneFree, 'לכל הפרויקטים יש יעד', doneBlock)}
     </div>`;
