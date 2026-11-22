@@ -721,7 +721,7 @@ html[data-skin="ravenna"] .brand-band{display:none;}
 .pc-late{color:var(--urgent);font-weight:600;}
 .proj-card:not([data-panel]){border-top-width:3px !important;}
 /* Projects list as a grid of cards instead of full-width rows (2026-11-17) */
-#projects-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px;align-items:start;}
+#projects-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;}
 #projects-list > *{min-width:0;}
 #projects-list > :not(.proj-card), #projects-list > .proj-card.pc-open{grid-column:1/-1;}
 #projects-list > .proj-card{margin-bottom:0;}
