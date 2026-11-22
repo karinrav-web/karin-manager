@@ -520,6 +520,14 @@
   .goal-row.dragging { opacity: 0.4; }
   .goal-row.drag-over { outline: 2px dashed var(--accent); outline-offset: 2px; }
   .goal-lane.lane-drop { outline: 2px dashed var(--accent); outline-offset: 3px; }
+  .task-row[draggable="true"] { cursor: grab; }
+  .task-row.dragging { opacity: .45; }
+  .task-pinned { font-size: 11px; color: var(--urgent); font-weight: 600; }
+  .ct-task { display:flex; align-items:center; gap:10px; background: var(--ln-tile, var(--surface)); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-top:8px; }
+  .ct-task .ct-body { flex:1; min-width:0; }
+  .ct-task .ct-text { font-size:14px; font-weight:500; }
+  .ct-task .ct-meta { font-size:12px; color: var(--text3); margin-top:2px; }
+  .ct-task.done .ct-text { text-decoration: line-through; color: var(--text3); }
   .report-proj-name { flex:1; font-size:14px; font-weight:500; }
   .report-proj-meta { font-size:12px; color:var(--text3); display:flex; gap:14px; }
   .report-proj-meta span { display:flex; align-items:center; gap:4px; }
@@ -3190,10 +3198,43 @@ function applyLaneMove(id, kind) {
   p.closeToday = { date: todayStr(), on: want, at: Date.now() };
   return true;
 }
-function goalLaneOver(e) { if (dragGoalId === null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; e.currentTarget.classList.add('lane-drop'); }
+// Tasks can be dragged from the tasks list into "לסגור היום" too (2026-11-22):
+// t.closeToday = {date, on, at}, same self-clearing pattern as projects.
+let dragTaskId = null;
+function isTaskCloseToday(t) { return !!(t && t.closeToday && t.closeToday.on && t.closeToday.date === todayStr()); }
+function setTaskCloseToday(id, on) {
+  const t = state.tasks.find(x => String(x.id) === String(id)); if (!t) return;
+  t.closeToday = { date: todayStr(), on: !!on, at: Date.now() };
+  save(); renderTasks(); renderReport();
+}
+function taskDragStart(e, id) {
+  e.stopPropagation(); dragTaskId = id; e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', 'task:' + id); } catch (_) {}
+  setTimeout(() => { document.querySelectorAll(`.task-row[data-task-id="${id}"]`).forEach(el => el.classList.add('dragging')); }, 0);
+}
+function taskDragEnd(e) {
+  dragTaskId = null;
+  document.querySelectorAll('.task-row.dragging').forEach(el => el.classList.remove('dragging'));
+  document.querySelectorAll('.goal-lane.lane-drop').forEach(el => el.classList.remove('lane-drop'));
+  panelDragEnd();
+}
+function goalLaneOver(e) {
+  if (dragTaskId !== null) {
+    e.stopPropagation();
+    if (!e.currentTarget.classList.contains('lane-now')) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move'; e.currentTarget.classList.add('lane-drop'); return;
+  }
+  if (dragGoalId === null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; e.currentTarget.classList.add('lane-drop');
+}
 function goalLaneLeave(e) { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('lane-drop'); }
 function goalLaneDrop(e) {
   e.preventDefault(); e.currentTarget.classList.remove('lane-drop');
+  if (dragTaskId !== null) {
+    e.stopPropagation();
+    const id = dragTaskId; dragTaskId = null;
+    if (goalLaneKind(e.currentTarget) === 'now') setTaskCloseToday(id, true);
+    return;
+  }
   if (dragGoalId === null) return;
   const changed = applyLaneMove(dragGoalId, goalLaneKind(e.currentTarget));
   dragGoalId = null;
@@ -3204,6 +3245,11 @@ function goalDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
 function goalDrop(e, targetId) {
   e.preventDefault(); e.stopPropagation(); e.currentTarget.classList.remove('drag-over');
   document.querySelectorAll('.goal-lane.lane-drop').forEach(el => el.classList.remove('lane-drop'));
+  if (dragTaskId !== null) {
+    const id = dragTaskId; dragTaskId = null;
+    if (goalLaneKind(e.currentTarget) === 'now') setTaskCloseToday(id, true);
+    return;
+  }
   if (dragGoalId === null || dragGoalId === targetId) return;
   const laneChanged = applyLaneMove(dragGoalId, goalLaneKind(e.currentTarget));
   const sorted = [...state.projects]
@@ -3346,14 +3392,21 @@ function renderReport(opts = {}) {
   const laneNow = activeGoalProjects.filter(isNow);
   const laneGoal = activeGoalProjects.filter(p => !isNow(p) && (p.goalDaily||0) > 0);
   const laneFree = activeGoalProjects.filter(p => !isNow(p) && !((p.goalDaily||0) > 0));
-  const lane = (cls, title, list, empty, extra = '') => `<div class="goal-lane ${cls}" ondragover="goalLaneOver(event)" ondragleave="goalLaneLeave(event)" ondrop="goalLaneDrop(event)">
-      <div class="gl-head"><span>${title}</span><span class="gl-count">${list.length}</span></div>
-      ${list.length ? list.map(p => goalRow(p, true)).join('') : `<div class="gl-empty">${empty}</div>`}
+  const nowTasks = state.tasks.filter(isTaskCloseToday).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+  const nowTaskHtml = nowTasks.map(t => `<div class="ct-task${t.done ? ' done' : ''}">
+      <div class="task-check ${t.done ? 'done' : ''}" onclick="toggleTask(${t.id})">${t.done ? '✓' : ''}</div>
+      <div class="ct-body"><div class="ct-text">${t.text}</div>${t.client ? `<div class="ct-meta">${t.client}</div>` : ''}</div>
+      <button class="gt-pin on" onclick="setTaskCloseToday(${t.id},false)" title="להוציא מ'לסגור היום'">✕</button>
+    </div>`).join('');
+  const lane = (cls, title, list, empty, extra = '', tasksHtml = '', taskCount = 0) => `<div class="goal-lane ${cls}" ondragover="goalLaneOver(event)" ondragleave="goalLaneLeave(event)" ondrop="goalLaneDrop(event)">
+      <div class="gl-head"><span>${title}</span><span class="gl-count">${list.length + taskCount}</span></div>
+      ${list.length ? list.map(p => goalRow(p, true)).join('') : (taskCount ? '' : `<div class="gl-empty">${empty}</div>`)}
+      ${tasksHtml}
       ${extra}
     </div>`;
   const doneBlock = doneGoalProjects.length ? `<div class="gl-head gl-done" style="margin-top:8px;"><span>✓ הושלם היום</span><span class="gl-count">${doneGoalProjects.length}</span></div>${doneGoalProjects.map(p => goalRow(p, false)).join('')}` : '';
   const goalRows = editProjects.length === 0 ? '<div class="report-empty">אין פרויקטים בעריכה כרגע</div>' : `<div class="goal-lanes">
-      ${lane('lane-now', '🔥 לסגור היום', laneNow, 'גררי לכאן כרטיס, או לחצי עליו על 🔥')}
+      ${lane('lane-now', '🔥 לסגור היום', laneNow, 'גררי לכאן משימה או כרטיס, או לחצי על 🔥 בכרטיס', '', nowTaskHtml, nowTasks.length)}
       ${lane('lane-goal', '🎯 בעבודה היום', laneGoal, 'עוד לא נקבעו יעדים להיום')}
       ${lane('lane-free', 'בלי יעד היום', laneFree, 'לכל הפרויקטים יש יעד', doneBlock)}
     </div>`;
@@ -5096,12 +5149,12 @@ function buildTasksHtml() {
   const taskRow = t => {
     const pid = t.projId || (t.client ? (state.projects.find(p=>p.client===t.client)?.id) : null);
     return `
-    <div class="task-row" data-task-id="${t.id}">
+    <div class="task-row" data-task-id="${t.id}"${t.done ? '' : ` draggable="true" ondragstart="taskDragStart(event,${t.id})" ondragend="taskDragEnd(event)" title="אפשר לגרור ל'לסגור היום'"`}>
       <div class="priority-strip ${PSTRIP[t.priority]||''}"></div>
       <div class="task-check ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
       <div class="task-body">
         <div class="task-text ${t.done?'done':''}" ${pid?`onclick="goToProject(${pid})" style="cursor:pointer;" title="עבור לפרויקט"`:''}>${t.text}${pid&&!t.done?' <span style="font-size:10px;color:var(--accent);opacity:0.7;">↗</span>':''}</div>
-        <div class="task-meta">${t.client?t.client+' · ':''}${PLABEL[t.priority]?`<span class="badge ${PBADGE[t.priority]||''}">${PLABEL[t.priority]}</span>`:''}</div>
+        <div class="task-meta">${isTaskCloseToday(t)?'<span class="task-pinned" title="נמצאת ב\'לסגור היום\'">🔥 לסגור היום</span> ':''}${t.client?t.client+' · ':''}${PLABEL[t.priority]?`<span class="badge ${PBADGE[t.priority]||''}">${PLABEL[t.priority]}</span>`:''}</div>
       </div>
       <button onclick="editTask(${t.id})" title="ערוך" style="flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text3);display:flex;align-items:center;justify-content:center;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'">✎</button>
       <button onclick="deleteTask(${t.id})" style="flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;color:var(--text3);display:flex;align-items:center;justify-content:center;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--urgent)';this.style.color='var(--urgent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'">✕</button>
@@ -5139,6 +5192,7 @@ function editTask(id) {
   // scope to the visible page — the same task-row markup is mounted twice
   // (sidebar + daily report), and only one copy is ever on-screen at a time
   const row = document.querySelector(`.page.active .task-row[data-task-id="${id}"]`); if (!row) return;
+  row.removeAttribute('draggable');
   const clientOpts = ['', ...new Set(state.projects.map(p => p.client).filter(Boolean))].map(c => `<option value="${c}" ${t.client===c?'selected':''}>${c||'— ללא לקוח —'}</option>`).join('');
   row.innerHTML = `
     <div class="priority-strip ${PSTRIP[t.priority]||''}"></div>
