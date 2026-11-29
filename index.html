@@ -911,6 +911,10 @@ html[data-skin="dark"] :is([style*="color:#1a1a2e" i],[style*="color:#666" i],[s
 .gt-num{font-size:13px;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums;}
 .gt-num b{font-size:17px;color:var(--text);}
 .gt-sub{font-size:12px;color:var(--text3);margin-top:-4px;}
+.goal-tile.gt-mini{flex-direction:row;align-items:baseline;gap:12px;padding:10px 14px;cursor:pointer;}
+.gt-mini .gt-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gt-mini-stat{font-size:12px;color:var(--text3);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.gt-mini-stat b{font-size:15px;color:var(--text);}
 .goal-tile .goal-bar{max-width:none;margin:0;}
 .goal-tile .goal-bar.gt-total span{opacity:.45;}
 .gt-ctrl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -3355,28 +3359,12 @@ function renderReport(opts = {}) {
     const status = leftToGoal === null ? '' : leftToGoal === 0 ? '<span class="gt-status ok">✓ הושלם</span>'
       : carried ? `<span class="gt-status">${carried.n} הועברו ל-${carried.to.slice(8,10)}/${carried.to.slice(5,7)}</span> <button class="panel-link-btn" style="font-size:11px;" onclick="undoCarry(${p.id})" title="מחזיר את התמונות להיום ומוריד אותן מיום העבודה הבא">ביטול</button>`
       : `<span class="gt-status" style="color:${leftColor};">נותרו ${leftToGoal}</span>`;
-    return `<div class="goal-row goal-tile${leftToGoal === 0 ? ' is-done' : ''}" ${dragAttrs}>
-      <div class="gt-top">
-        <span class="gt-name proj-link" onclick="openProjectPanel('${p.id}')">${fIcon}${p.client||'ללא שם'}</span>
-        <span class="gt-num">${isCloseToday(p) ? `<button class="gt-pin on" onclick="setCloseToday(${p.id},false)" title="להוציא מ'לסגור היום'">✕</button>` : (leftToGoal !== 0 && rem > 0 ? `<button class="gt-pin" onclick="setCloseToday(${p.id},true)" title="להעביר ל'לסגור היום'">🔥</button>` : '')}<b>${et}</b> / ${gt || '—'}</span>
-      </div>
-      <div class="gt-sub">${p.title ? p.title + ' · ' : ''}נשארו ${rem}${p.deadline ? ` · דדליין ${new Date(p.deadline).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})}` : ''}${unplanned ? ' <span class="goal-unplanned">לא מתוכנן</span>' : ''}${fNote}</div>
-      ${bar || `<div class="goal-bar gt-total" title="${p.edited||0} מתוך ${p.total||0} נערכו"><span style="width:${p.total ? Math.min(100, Math.round((p.edited||0) / p.total * 100)) : 0}%;"></span></div>`}
-      <div class="gt-ctrl">
-        <div class="df-actions">
-          <button class="df-btn" onclick="bumpEdited(${p.id},-1)" aria-label="הפחת תמונה">−</button>
-          <button class="df-btn plus" onclick="bumpEdited(${p.id},1)" aria-label="הוסף תמונה">+1</button>
-          <button class="df-btn plus" onclick="bumpEdited(${p.id},5)" aria-label="הוסף 5 תמונות">+5</button>
-          <button class="df-timer ${running ? 'running' : ''}" onclick="toggleTimer(${p.id})" title="${running ? 'עצירת טיימר' : 'הפעלת טיימר'}" aria-label="${running ? 'עצירת טיימר' : 'הפעלת טיימר'}">${running ? '⏹' : '▶'} <span data-timer="${p.id}">${running ? fmtTime(runSecs) : ''}</span></button>
-          ${rem > 0 && gt !== et + rem ? `<button class="df-btn gt-finish" onclick="updateGoalTarget(${p.id},${et + rem})" title="קובע את היעד של היום לכל מה שנשאר בפרויקט (${rem} תמונות)">לסיים היום</button>` : ''}
-        </div>
-        <div class="gt-inputs">
-          ${goalCtrl}
-          <label class="gt-in"><span>היום</span><input type="number" value="${et}" min="0" onchange="updateEditedToday(${p.id},this.value)"></label>
-          <label class="gt-in goal"><span>יעד</span><input type="number" value="${gt||''}" min="0" placeholder="—" onchange="updateGoalTarget(${p.id},this.value)"></label>
-        </div>
-      </div>
-      ${status ? `<div class="gt-foot">${status}</div>` : ''}
+    // כרטיס מצומצם (2026-11-29, לבקשת קרין): רק שם, כמה נשארו וכמה להיום.
+    // לכל השאר (+1/+5, טיימר, יעד, דדליין) לוחצים על הכרטיס ונפתח פאנל הפרויקט.
+    return `<div class="goal-row goal-tile gt-mini${leftToGoal === 0 ? ' is-done' : ''}" ${dragAttrs} onclick="openProjectPanel('${p.id}')" title="לחצי לפרטים ועדכון">
+      <span class="gt-name">${fIcon}${p.client||'ללא שם'}</span>
+      <span class="gt-mini-stat">נשארו <b>${rem}</b></span>
+      <span class="gt-mini-stat">היום <b>${et}</b>/${gt || '—'}${leftToGoal === 0 ? ' ✓' : ''}</span>
     </div>`;
   };
 
