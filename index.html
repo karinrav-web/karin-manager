@@ -911,8 +911,9 @@ html[data-skin="dark"] :is([style*="color:#1a1a2e" i],[style*="color:#666" i],[s
 .gt-num{font-size:13px;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums;}
 .gt-num b{font-size:17px;color:var(--text);}
 .gt-sub{font-size:12px;color:var(--text3);margin-top:-4px;}
-.goal-tile.gt-mini{flex-direction:row;align-items:baseline;gap:12px;padding:10px 14px;cursor:pointer;}
-.gt-mini .gt-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.goal-tile.gt-mini{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 14px;cursor:pointer;}
+.gt-mini .gt-name{flex:1 1 9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gt-mini .gt-name small{font-weight:400;color:var(--text3);font-size:12px;}
 .gt-mini-stat{font-size:12px;color:var(--text3);white-space:nowrap;font-variant-numeric:tabular-nums;}
 .gt-mini-stat b{font-size:15px;color:var(--text);}
 .goal-tile .goal-bar{max-width:none;margin:0;}
@@ -1945,7 +1946,7 @@ function computeAllFinishDates() {
 // headline. Shown inside the single "יעדי עריכה להיום" list on the היום page.
 function computeTodayFocus() {
   const workDays = state.settings.workDays || [0,1,2,3,4];
-  const today = new Date(); today.setHours(0,0,0,0);
+  const today = new Date(todayStr() + 'T00:00:00'); // work day starts at 2am, like the rest of the day's numbers
   const dailyCap = state.settings.photosPerDay || 20;
   const EMPTY = { byId: {}, headline: '', explanation: '', dailyCap };
   if (!workDays.includes(today.getDay())) return EMPTY;
@@ -3191,7 +3192,7 @@ function goalDragStart(e, id) {
   dragGoalId = id; e.dataTransfer.effectAllowed = 'move';
   setTimeout(() => { const el = document.querySelector(`.goal-row[data-id="${id}"]`); if (el) el.classList.add('dragging'); }, 0);
 }
-function goalDragEnd(e) { document.querySelectorAll('.goal-row').forEach(el => { el.classList.remove('dragging'); el.classList.remove('drag-over'); }); document.querySelectorAll('.goal-lane.lane-drop').forEach(el => el.classList.remove('lane-drop')); }
+function goalDragEnd(e) { dragGoalId = null; document.querySelectorAll('.goal-row').forEach(el => { el.classList.remove('dragging'); el.classList.remove('drag-over'); }); document.querySelectorAll('.goal-lane.lane-drop').forEach(el => el.classList.remove('lane-drop')); }
 // Drag a tile between lanes (2026-11-22): into "לסגור היום" pins it (same as 🔥),
 // out of it to another lane unpins it. Returns true if the pin changed.
 function goalLaneKind(el) { const l = el && el.closest && el.closest('.goal-lane'); return !l ? null : l.classList.contains('lane-now') ? 'now' : 'other'; }
@@ -3254,7 +3255,8 @@ function goalDrop(e, targetId) {
     if (goalLaneKind(e.currentTarget) === 'now') setTaskCloseToday(id, true);
     return;
   }
-  if (dragGoalId === null || dragGoalId === targetId) return;
+  if (dragGoalId === null) return;
+  if (dragGoalId === targetId) { dragGoalId = null; return; }
   const laneChanged = applyLaneMove(dragGoalId, goalLaneKind(e.currentTarget));
   const sorted = [...state.projects]
     .filter(p => p.stage === 'edit' && !goalDoneToday(p))
@@ -3361,8 +3363,8 @@ function renderReport(opts = {}) {
       : `<span class="gt-status" style="color:${leftColor};">נותרו ${leftToGoal}</span>`;
     // כרטיס מצומצם (2026-11-29, לבקשת קרין): רק שם, כמה נשארו וכמה להיום.
     // לכל השאר (+1/+5, טיימר, יעד, דדליין) לוחצים על הכרטיס ונפתח פאנל הפרויקט.
-    return `<div class="goal-row goal-tile gt-mini${leftToGoal === 0 ? ' is-done' : ''}" ${dragAttrs} onclick="openProjectPanel('${p.id}')" title="לחצי לפרטים ועדכון">
-      <span class="gt-name">${fIcon}${p.client||'ללא שם'}</span>
+    return `<div class="goal-row goal-tile gt-mini${leftToGoal === 0 ? ' is-done' : ''}" ${dragAttrs} onclick="openProjectPanel('${p.id}')" title="${((p.client||'ללא שם') + (p.title ? ' · ' + p.title : '')).replace(/"/g,'&quot;')} — לחצי לפרטים ועדכון">
+      <span class="gt-name">${fIcon}${p.client||'ללא שם'}${p.title ? `<small> · ${p.title}</small>` : ''}</span>
       <span class="gt-mini-stat">נשארו <b>${rem}</b></span>
       <span class="gt-mini-stat">היום <b>${et}</b>/${gt || '—'}${leftToGoal === 0 ? ' ✓' : ''}</span>
       ${carried ? `<span class="gt-mini-stat" title="${carried.n} הועברו ל-${carried.to.slice(8,10)}/${carried.to.slice(5,7)} · לביטול פתחי את הפרויקט">↪ ${carried.n}</span>` : ''}
