@@ -2364,7 +2364,12 @@ function renderWorkPlan() {
   html += '</tr>';
 
   html += '</tbody></table></div>';
+  // keep the sideways scroll position: every redraw replaced the table and
+  // threw her back to the start while she was scrolling through the month
+  const _sx = wrapEl.scrollLeft, _inner = wrapEl.querySelector('.wp-scroll'), _ix = _inner ? _inner.scrollLeft : 0;
   wrapEl.innerHTML = html;
+  if (_sx) wrapEl.scrollLeft = _sx;
+  const _inner2 = wrapEl.querySelector('.wp-scroll'); if (_inner2 && _ix) _inner2.scrollLeft = _ix;
 }
 
 function renderShootYearSummary() {
@@ -2826,12 +2831,25 @@ function setGreeting() {
 }
 let shootDays = new Set();
 
+// render() runs on every cloud update, and syncShootDates() used to run (and save)
+// on every render — so each save on one device made the other device redraw and
+// save again (2026-11-29). That reset the work-plan table's scroll and let a stale
+// copy from the other device overwrite a fresh edit. Now: at most every 30 minutes,
+// and it saves only when the edit days actually changed.
+let _shootSyncAt = 0;
+function maybeSyncShootDates() {
+  if (Date.now() - _shootSyncAt < 30 * 60 * 1000) return;
+  _shootSyncAt = Date.now();
+  syncShootDates();
+}
 async function syncShootDates() {
   try {
     const res = await fetch('https://photo-scheduler-wine.vercel.app/api/shoots-public?token=karin-sync-2026-photo');
     if (!res.ok) return;
     const { shootDates } = await res.json();
+    const shootsBefore = [...(shootDays || [])].sort().join(',');
     shootDays = new Set(shootDates);
+    const editDaysBefore = JSON.stringify(state.editDays || {});
 
     // Auto-mark future working days (Sun-Thu) as edit days if not shoot days
     const today = new Date(); today.setHours(0,0,0,0);
@@ -2851,7 +2869,9 @@ async function syncShootDates() {
       }
       cur.setDate(cur.getDate() + 1);
     }
-    save();
+    const editDaysChanged = JSON.stringify(state.editDays) !== editDaysBefore;
+    if (editDaysChanged) save();
+    if (!editDaysChanged && [...shootDays].sort().join(',') === shootsBefore) return;
     renderCalendar();
     renderWorkPlan();
     renderAnnualGoals();
@@ -2880,7 +2900,7 @@ function clearGoalsForFinishedProjects() {
   if (changed) save();
 }
 
-function render() { clearGoalsForFinishedProjects(); setGreeting(); state.projects.forEach(p => recalcClientShare(p)); renderTasks(); renderProjects(); refreshSelects(); renderUrgency(); renderReels(); renderDailyFocus(); renderCalendar(); loadSettings(); renderBillingSummaryMorning(); renderShootYearSummary(); renderReport(); renderBillingPage(); renderWorkPlan(); document.querySelector('.main').classList.add('dashboard-mode'); initThemeSwatches(); loadDashboardSettings(); syncShootDates(); restoreTimer(); }
+function render() { clearGoalsForFinishedProjects(); setGreeting(); state.projects.forEach(p => recalcClientShare(p)); renderTasks(); renderProjects(); refreshSelects(); renderUrgency(); renderReels(); renderDailyFocus(); renderCalendar(); loadSettings(); renderBillingSummaryMorning(); renderShootYearSummary(); renderReport(); renderBillingPage(); renderWorkPlan(); document.querySelector('.main').classList.add('dashboard-mode'); initThemeSwatches(); loadDashboardSettings(); maybeSyncShootDates(); restoreTimer(); }
 
 function restoreTimer() {
   try {
