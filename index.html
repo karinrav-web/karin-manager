@@ -1830,7 +1830,7 @@ function restoreAutoBackup(dateStr) {
     const p = JSON.parse(data);
     if (!p.projects) { alert('גיבוי לא תקין'); return; }
     if (!confirm(`לשחזר גיבוי מ-${dateStr}?\n${p.projects.length} פרויקטים, ${(p.tasks||[]).length} משימות.\n\nהנתונים הנוכחיים יוחלפו.`)) return;
-    state = {projects:p.projects||[],tasks:p.tasks||[],settings:p.settings||state.settings,editDays:p.editDays||{},lastReset:p.lastReset||'',billing:p.billing||[],credits:p.credits||[],clients:p.clients||{},deletedIds:p.deletedIds||{billing:[],credits:[]},editLog:mergeEditLogs(p.editLog,state.editLog)};
+    state = {projects:p.projects||[],tasks:p.tasks||[],settings:p.settings||state.settings,editDays:p.editDays||{},lastReset:p.lastReset||'',billing:p.billing||[],credits:p.credits||[],clients:p.clients||{},deletedIds:p.deletedIds||{billing:[],credits:[]},annualGoals:{...(state.annualGoals||{}),...(p.annualGoals||{})},goalsCelebrated:{...(state.goalsCelebrated||{}),...(p.goalsCelebrated||{})},editLog:mergeEditLogs(p.editLog,state.editLog)};
     blockCloudLoad = true;
     setTimeout(()=>{ blockCloudLoad=false; },30000);
     save(); render();
@@ -2735,7 +2735,7 @@ function load() {
       if (p.projects) p.projects = dedup(p.projects.map(normalizeProject)).filter(p=>p.client&&p.client.trim());
       if (p.tasks) p.tasks = dedup(p.tasks.map(x=>({...x,done:Number(x.done)||0}))).filter(t=>t.text&&t.text.trim()&&!t.auto&&!t.projId);
       const hadStaleReset = (p.lastReset||'') !== todayStr();
-      state = applyDayReset({projects:p.projects||[],tasks:p.tasks||[],settings:p.settings||{hoursPerDay:6,photosPerDay:20,workDays:[0,1,2,3,4]},editDays:p.editDays||{},billing:p.billing||[],credits:p.credits||[],clients:p.clients||{},deletedIds:p.deletedIds||{billing:[],credits:[]},lastReset:p.lastReset||'',editLog:p.editLog||{}});
+      state = applyDayReset({projects:p.projects||[],tasks:p.tasks||[],settings:p.settings||{hoursPerDay:6,photosPerDay:20,workDays:[0,1,2,3,4]},editDays:p.editDays||{},billing:p.billing||[],credits:p.credits||[],clients:p.clients||{},deletedIds:p.deletedIds||{billing:[],credits:[]},lastReset:p.lastReset||'',annualGoals:p.annualGoals||{},goalsCelebrated:p.goalsCelebrated||{},editLog:p.editLog||{}});
       // applyDayReset() only updated the in-memory state — persist the reset
       // immediately, or mergeCloudState()'s next localStorage read (moments
       // away, once the Firebase listener fires) sees yesterday's un-reset
@@ -3173,7 +3173,7 @@ function isCloseToday(p) { return !!(p && p.closeToday && p.closeToday.on && p.c
 function setCloseToday(id, on) {
   const p = state.projects.find(x => String(x.id) === String(id)); if (!p) return;
   p.closeToday = { date: todayStr(), on: !!on, at: Date.now() };
-  save(); renderReport();
+  save(); renderReport(); renderProjectPanel();
 }
 
 function undoCarry(id) {
@@ -3365,6 +3365,7 @@ function renderReport(opts = {}) {
       <span class="gt-name">${fIcon}${p.client||'ללא שם'}</span>
       <span class="gt-mini-stat">נשארו <b>${rem}</b></span>
       <span class="gt-mini-stat">היום <b>${et}</b>/${gt || '—'}${leftToGoal === 0 ? ' ✓' : ''}</span>
+      ${carried ? `<span class="gt-mini-stat" title="${carried.n} הועברו ל-${carried.to.slice(8,10)}/${carried.to.slice(5,7)} · לביטול פתחי את הפרויקט">↪ ${carried.n}</span>` : ''}
     </div>`;
   };
 
@@ -3394,7 +3395,7 @@ function renderReport(opts = {}) {
     </div>`;
   const doneBlock = doneGoalProjects.length ? `<div class="gl-head gl-done" style="margin-top:8px;"><span>✓ הושלם היום</span><span class="gl-count">${doneGoalProjects.length}</span></div>${doneGoalProjects.map(p => goalRow(p, false)).join('')}` : '';
   const goalRows = editProjects.length === 0 ? '<div class="report-empty">אין פרויקטים בעריכה כרגע</div>' : `<div class="goal-lanes">
-      ${lane('lane-now', '🔥 לסגור היום', laneNow, 'גררי לכאן משימה או כרטיס, או לחצי על 🔥 בכרטיס', '', nowTaskHtml, nowTasks.length)}
+      ${lane('lane-now', '🔥 לסגור היום', laneNow, 'גררי לכאן משימה או כרטיס, או פתחי פרויקט ולחצי על 🔥 לסגור היום', '', nowTaskHtml, nowTasks.length)}
       ${lane('lane-goal', '🎯 בעבודה היום', laneGoal, 'עוד לא נקבעו יעדים להיום')}
       ${lane('lane-free', 'בלי יעד היום', laneFree, 'לכל הפרויקטים יש יעד', doneBlock)}
     </div>`;
@@ -5738,6 +5739,23 @@ function projectCardHtml(p, _allFinish, inPanel) {
         <textarea placeholder="הערות..." onchange="updateNotes(${p.id},this.value)">${p.notes || ''}</textarea>
       </div>`;
     if (inPanel) {
+      // Today's actions that used to sit on the "יעדי עריכה להיום" tile before it
+      // went compact (2026-11-29): close-today pin, suggested goal, finish today,
+      // and the carried-to-next-day note with its undo.
+      const _ppTodayActs = (() => {
+        if (p.stage !== 'edit') return '';
+        const acts = [];
+        acts.push(isCloseToday(p)
+          ? `<button class="df-btn" onclick="setCloseToday(${p.id},false)" title="להוציא מ'לסגור היום'">✕ להוציא מ'לסגור היום'</button>`
+          : (rem > 0 ? `<button class="df-btn" onclick="setCloseToday(${p.id},true)" title="להעביר ל'לסגור היום'">🔥 לסגור היום</button>` : ''));
+        const fc = (gt === 0 && rem > 0) ? computeTodayFocus().byId[p.id] : null;
+        if (fc && fc.photos > 0) acts.push(`<button class="df-set-goal" onclick="updateGoalTarget(${p.id},${fc.photos})" title="ההמלצה להיום לפי הדדליינים וכמה נשאר">יעד ${fc.photos}?</button>`);
+        if (rem > 0 && gt !== et + rem) acts.push(`<button class="df-btn gt-finish" onclick="updateGoalTarget(${p.id},${et + rem})" title="קובע את היעד של היום לכל מה שנשאר בפרויקט (${rem} תמונות)">לסיים היום</button>`);
+        const c = carriedToday(p);
+        if (c) acts.push(`<span class="gt-status">${c.n} הועברו ל-${c.to.slice(8,10)}/${c.to.slice(5,7)}</span> <button class="panel-link-btn" style="font-size:11px;" onclick="undoCarry(${p.id})" title="מחזיר את התמונות להיום ומוריד אותן מיום העבודה הבא">ביטול</button>`);
+        const html = acts.filter(Boolean).join('');
+        return html ? `<div class="df-actions" style="flex-wrap:wrap;gap:6px;margin-top:6px;">${html}</div>` : '';
+      })();
       const _tab = panelTab;
       const _tb = (k, l) => `<button class="pp-tab ${_tab===k?'active':''}" data-ptab="${k}" onclick="setPanelTab('${k}')">${l}</button>`;
       const _hid = k => _tab===k ? '' : 'hidden';
@@ -5759,6 +5777,7 @@ function projectCardHtml(p, _allFinish, inPanel) {
         <div class="pp-label">עדכון תמונות שנערכו</div>
         ${_ppQuick}
         <div class="pp-label">היום, יעד וטיימר</div>
+        ${_ppTodayActs}
         ${_ppCtrl}
         ${_ppTimerEdit}
         ${_ppSessions}
@@ -6136,7 +6155,7 @@ function importBackup(e){
       const p=JSON.parse(ev.target.result);
       if(!p.projects){alert('קובץ לא תקין');return;}
       if(!confirm('לייבא גיבוי? הנתונים הנוכחיים יוחלפו.'))return;
-      state={projects:p.projects||[],tasks:p.tasks||[],settings:p.settings||state.settings,editDays:p.editDays||{},lastReset:p.lastReset||'',billing:p.billing||[],credits:p.credits||[],clients:p.clients||{},deletedIds:p.deletedIds||{billing:[],credits:[]},editLog:mergeEditLogs(p.editLog,state.editLog)};
+      state={projects:p.projects||[],tasks:p.tasks||[],settings:p.settings||state.settings,editDays:p.editDays||{},lastReset:p.lastReset||'',billing:p.billing||[],credits:p.credits||[],clients:p.clients||{},deletedIds:p.deletedIds||{billing:[],credits:[]},annualGoals:{...(state.annualGoals||{}),...(p.annualGoals||{})},goalsCelebrated:{...(state.goalsCelebrated||{}),...(p.goalsCelebrated||{})},editLog:mergeEditLogs(p.editLog,state.editLog)};
       blockCloudLoad = true;
       setTimeout(()=>{ blockCloudLoad = false; }, 30000);
       save();render();
