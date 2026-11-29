@@ -2652,12 +2652,21 @@ function mergeCloudState(d) {
     // load/merge) will zero it out per-project regardless of this merge.
     const lpToday = lp.editedTodayDate === _today, cpToday = cp.editedTodayDate === _today;
     const mergedEditedTodayDate = (lpToday || cpToday) ? _today : (cp.editedTodayDate || '');
-    const pick = key => lpToday && cpToday ? Math.max(lp[key]||0, cp[key]||0)
+    // Both sides have today's count: the one changed last wins (editedTodayAt,
+    // 2026-11-29). A plain max() meant a count lowered on one device (e.g. 10
+    // logged by mistake on the phone, fixed to 0 on the computer) came straight
+    // back from the other device, and every retry took another 10 off p.edited.
+    // max() stays only for copies saved before editedTodayAt existed.
+    const lAt = lp.editedTodayAt || 0, cAt = cp.editedTodayAt || 0;
+    const newer = (lAt || cAt) ? (lAt >= cAt ? lp : cp) : null;
+    const pick = key => lpToday && cpToday ? (newer ? (newer[key]||0) : Math.max(lp[key]||0, cp[key]||0))
       : lpToday ? (lp[key]||0) : cpToday ? (cp[key]||0) : 0;
+    const mergedEditedTodayAt = Math.max(lpToday ? lAt : 0, cpToday ? cAt : 0) || undefined;
     return {...cp,
       goalDone: pick('goalDone'),
       editedToday: pick('editedToday'),
       editedTodayDate: mergedEditedTodayDate,
+      ...(mergedEditedTodayAt ? { editedTodayAt: mergedEditedTodayAt } : {}),
       dailyPlan: mergedDailyPlan,
       monthlyGoals: {...(cp.monthlyGoals||{}), ...(lp.monthlyGoals||{})},
       // goalDaily is a derived mirror of dailyPlan[today] (see setTodayGoal) —
@@ -6035,6 +6044,7 @@ function updateEditedToday(id,v){
   const diff=newVal-prevVal;
   p.editedToday=newVal;
   p.editedTodayDate=today;
+  p.editedTodayAt=Date.now(); // newest change wins in mergeCloudState, so lowering the number sticks
   p.edited=Math.max(0,Math.min(p.total||9999,(p.edited||0)+diff));
   save();renderProjects();renderTasks();renderUrgency();renderReport();
 }
@@ -6067,6 +6077,7 @@ function bumpEdited(id,d){
   const prevVal = p.editedTodayDate === today ? (p.editedToday||0) : 0;
   p.editedToday=Math.max(0,prevVal+d);
   p.editedTodayDate=today;
+  p.editedTodayAt=Date.now();
   p.edited=Math.max(0,Math.min(p.total||9999,(p.edited||0)+d));
   const i=document.getElementById('editedtoday-'+id); if(i) i.value=p.editedToday;
   save();renderProjects();renderTasks();renderUrgency();renderReport();
