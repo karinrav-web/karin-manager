@@ -5719,11 +5719,11 @@ function projectCardHtml(p, _allFinish, inPanel) {
           const clientPayer = (p.payers||[]).find(x=>x.type==='client');
           const clientAmount = clientPayer ? (Number(clientPayer.amount)||0) : 0;
           const _vendors = (p.payers||[]).filter(x=>x.type==='vendor');
-          const _vendorBonus = _vendors.length*500;
+          const _vendorBonus = calcVendorBonus(p);
           const _vendorPaid = _vendors.reduce((s,x)=>s+(Number(x.amount)||0),0);
           const _base = Number(p.billingBase)||0;
           const _adj = Number(p.billingAdj)||0;
-          const _disc = Number(p.billingDiscount)||0;
+          const _disc = calcDiscount(p);
           const formulaShare = Math.max(0, _base + _vendorBonus + _adj - _disc - _vendorPaid);
           const income = Math.round((clientAmount || formulaShare) * 1.18);
           if (totalHours < 0.1 || income <= 0) return '';
@@ -6351,6 +6351,13 @@ function calcPhotoExcessTotal(payers) {
   return (payers || []).filter(x => x.type === 'photo')
     .reduce((s, x) => s + Math.max(0, (Number(x.qty) || 1) * ((Number(x.amount) || 0) - 250)), 0);
 }
+// תוספת ספקים: ₪500 לכל ספק, פחות מה שנגבה מעל ₪250 לתמונה בודדת; רק כשיש לקוח בפרויקט
+function calcVendorBonus(p) {
+  const payers = p.payers || [];
+  if (!payers.some(x => x.type === 'client')) return 0;
+  const n = payers.filter(x => x.type === 'vendor').length;
+  return Math.max(0, n * 500 - calcPhotoExcessTotal(payers));
+}
 function recalcClientShare(p) {
   const base = Number(p.billingBase) || 0;
   const adj = Number(p.billingAdj) || 0;
@@ -6360,7 +6367,7 @@ function recalcClientShare(p) {
   const client = (p.payers || []).find(x => x.type === 'client');
   // the vendor bonus is a referral fee baked into the CLIENT's invoice — with no
   // client on this project there's nothing to bake it into, so it doesn't apply
-  const vendorBonus = client ? Math.max(0, vendors.length * 500 - calcPhotoExcessTotal(p.payers)) : 0;
+  const vendorBonus = calcVendorBonus(p);
   const vendorPaid = vendors.reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const creditTotal = creditsUsed.reduce((s, x) => s + (Number(x.amount) || 0), 0);
   // direct payments are actual cash (no VAT) — divide by 1.18 to get pre-VAT equivalent
@@ -6403,7 +6410,7 @@ function renderBillingSection(p) {
   const client = payers.find(x => x.type === 'client');
   const vendorPaid = vendors.reduce((s, x) => s + (Number(x.amount) || 0), 0);
   // no client on this project → no invoice for the vendor referral bonus to be part of
-  const vendorBonus = client ? Math.max(0, vendors.length * 500 - calcPhotoExcessTotal(payers)) : 0;
+  const vendorBonus = calcVendorBonus(p);
   const creditTotal = credits.reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const totalBeforeVat = Math.max(0, base + vendorBonus + adj - discount);
   const clientShare = client ? (Number(client.amount) || 0) : totalBeforeVat - vendorPaid - creditTotal;
@@ -6653,7 +6660,7 @@ function _paymentExportData(projId) {
   const vendors = payers.filter(x => x.type === 'vendor');
   const credits = payers.filter(x => x.type === 'credit');
   const client = payers.find(x => x.type === 'client');
-  const vendorBonus = client ? Math.max(0, vendors.length * 500 - calcPhotoExcessTotal(payers)) : 0;
+  const vendorBonus = calcVendorBonus(p);
   const vendorPaid = vendors.reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const creditTotal = credits.reduce((s, x) => s + (Number(x.amount) || 0), 0);
   // this is the client/designer's own invoice, so the supplier's cut is excluded
@@ -6830,7 +6837,7 @@ function renderBillingSummaryMorning() {
   state.projects.forEach(p => {
     if (p.stage === 'done' || p.stage === 's-done') return;
     const vendors = (p.payers||[]).filter(x=>x.type==='vendor');
-    const vendorBonus = vendors.length * 500;
+    const vendorBonus = calcVendorBonus(p);
     const vendorPaid = vendors.reduce((s,x)=>s+(Number(x.amount)||0),0);
     const base = Math.max(0, (Number(p.billingBase)||0) + vendorBonus + (Number(p.billingAdj)||0) - calcDiscount(p) - vendorPaid);
     const payers = p.payers || [];
@@ -7086,7 +7093,7 @@ function updateClientPaymentCalc() {
   const credits = (p.payers||[]).filter(x=>x.type==='credit');
   const existing = (p.payers||[]).filter(x=>x.type==='payment');
   const base = Number(p.billingBase)||0, adj = Number(p.billingAdj)||0;
-  const vendorBonus = vendors.length*500;
+  const vendorBonus = calcVendorBonus(p);
   const vendorPaid = vendors.reduce((s,x)=>s+(Number(x.amount)||0),0);
   const creditTotal = credits.reduce((s,x)=>s+(Number(x.amount)||0),0);
   const existingPaid = existing.reduce((s,x)=>s+Math.round((Number(x.amount)||0)/VAT_RATE),0);
