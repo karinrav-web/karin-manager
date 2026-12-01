@@ -2190,8 +2190,15 @@ function renderCalendar(){
    project's plan adds up to its remaining count. */
 let wpMonth = new Date().getMonth();
 let wpYear = new Date().getFullYear();
-function wpPrevMonth(){ wpMonth--; if(wpMonth<0){wpMonth=11;wpYear--;} renderWorkPlan(); }
-function wpNextMonth(){ wpMonth++; if(wpMonth>11){wpMonth=0;wpYear++;} renderWorkPlan(); }
+// wpAuto: the grid follows "today" (from todayStr()) — so a tab left open
+// overnight across a month change doesn't stay anchored on last month.
+// Navigating with the arrows turns it off until she comes back to this month.
+let wpAuto = true;
+let wpLastStart = '';
+function wpTodayYM(){ const [y,m]=todayStr().split('-').map(Number); return [y, m-1]; }
+function wpSyncAuto(){ const [y,m]=wpTodayYM(); wpAuto = (wpYear===y && wpMonth===m); }
+function wpPrevMonth(){ wpMonth--; if(wpMonth<0){wpMonth=11;wpYear--;} wpSyncAuto(); renderWorkPlan(); }
+function wpNextMonth(){ wpMonth++; if(wpMonth>11){wpMonth=0;wpYear++;} wpSyncAuto(); renderWorkPlan(); }
 
 function updateDailyPlan(projId, dateStr, val) {
   const p = state.projects.find(p => p.id === projId); if (!p) return;
@@ -2274,6 +2281,7 @@ function renderWorkPlan() {
   // range would start a day ahead of the cell todayStr() treats as today
   const [_ty,_tm,_td] = todayStr().split('-').map(Number);
   const now = new Date(_ty, _tm-1, _td);
+  if (wpAuto) { wpYear = _ty; wpMonth = _tm-1; }
   const anchorFirst = new Date(wpYear, wpMonth, 1);
   const anchorLast = new Date(wpYear, wpMonth+1, 0);
   // the window always spans the anchor month plus the one after it (so "next
@@ -2366,7 +2374,11 @@ function renderWorkPlan() {
   html += '</tbody></table></div>';
   // keep the sideways scroll position: every redraw replaced the table and
   // threw her back to the start while she was scrolling through the month
-  const _sx = wrapEl.scrollLeft, _inner = wrapEl.querySelector('.wp-scroll'), _ix = _inner ? _inner.scrollLeft : 0;
+  // ...but when the first column changed (new day / other month) start from
+  // the first column again, so today is the first thing she sees
+  const _startKey = days.length ? days[0].dateStr : '';
+  const _sameStart = _startKey === wpLastStart; wpLastStart = _startKey;
+  const _sx = _sameStart ? wrapEl.scrollLeft : 0, _inner = wrapEl.querySelector('.wp-scroll'), _ix = (_sameStart && _inner) ? _inner.scrollLeft : 0;
   wrapEl.innerHTML = html;
   if (_sx) wrapEl.scrollLeft = _sx;
   const _inner2 = wrapEl.querySelector('.wp-scroll'); if (_inner2 && _ix) _inner2.scrollLeft = _ix;
