@@ -3749,14 +3749,23 @@ function applyBillingTab() {
   document.querySelectorAll('.billing-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === billingTab));
 }
 // Money still owed: every unpaid payer with an amount on any project
-// (photo = qty × price, others + VAT) — same rule as the client cards.
+// (photo = qty × price, others + VAT) — same rule as the client cards —
+// plus the expected price of open projects that have no payers yet (the
+// "צפוי" rows of the open-collection card).
 function openCollectionTotal() {
-  let open = 0;
-  (state.projects || []).forEach(p => (p.payers || []).forEach(x => {
-    if (x.paid || !(Number(x.amount) > 0) || !['client', 'vendor', 'photo', 'direct'].includes(x.type)) return;
-    open += x.type === 'photo' ? (Number(x.qty) || 1) * Number(x.amount) : Math.round(Number(x.amount) * 1.18);
-  }));
-  return open;
+  let owed = 0, expected = 0;
+  (state.projects || []).forEach(p => {
+    const payers = p.payers || [];
+    payers.forEach(x => {
+      if (x.paid || !(Number(x.amount) > 0) || !['client', 'vendor', 'photo', 'direct'].includes(x.type)) return;
+      owed += x.type === 'photo' ? (Number(x.qty) || 1) * Number(x.amount) : Math.round(Number(x.amount) * 1.18);
+    });
+    if (p.stage === 'done' || p.stage === 's-done') return;
+    if (payers.some(x => x.type !== 'credit')) return;
+    const base = Math.max(0, (Number(p.billingBase)||0) + calcVendorBonus(p) + (Number(p.billingAdj)||0) - calcDiscount(p));
+    if (base > 0) expected += Math.round(base * 1.18);
+  });
+  return { owed, expected, total: owed + expected };
 }
 function renderBillingPage() {
   applyBillingTab();
@@ -3830,13 +3839,14 @@ function renderBillingPage() {
 
     // Current year: received so far, still to collect (unpaid payers on all
     // projects, same rule as the client cards), and the total of both.
-    const openToCollect = billingYear == nowYear ? openCollectionTotal() : 0;
+    const openC = billingYear == nowYear ? openCollectionTotal() : { owed: 0, expected: 0, total: 0 };
+    const openToCollect = openC.total;
     const collectRow = billingYear == nowYear ? `
       <div class="billing-stat" style="grid-column:1/-1;">
         <div style="display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:16px;text-align:center;">
           <div><div class="billing-stat-val" style="color:var(--accent);">${fmtMoney(totalYear)}</div><div class="billing-stat-label">התקבל ב-${billingYear}</div></div>
           <div style="font-size:20px;color:var(--text3);">+</div>
-          <div><div class="billing-stat-val" style="color:var(--urgent);">${fmtMoney(openToCollect)}</div><div class="billing-stat-label">נותר לגביה</div></div>
+          <div><div class="billing-stat-val" style="color:var(--urgent);">${fmtMoney(openToCollect)}</div><div class="billing-stat-label">נותר לגביה</div>${openC.expected ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;">${fmtMoney(openC.owed)} ממשלמים · ${fmtMoney(openC.expected)} צפוי מפרויקטים בלי משלמים</div>` : ''}</div>
           <div style="font-size:20px;color:var(--text3);">=</div>
           <div><div class="billing-stat-val">${fmtMoney(totalYear + openToCollect)}</div><div class="billing-stat-label">סה"כ שנתי כולל גביה עתידית</div></div>
         </div>
