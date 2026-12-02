@@ -3748,6 +3748,16 @@ function applyBillingTab() {
   document.querySelectorAll('[data-btab]').forEach(e => e.classList.toggle('btab-off', e.dataset.btab !== billingTab));
   document.querySelectorAll('.billing-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === billingTab));
 }
+// Money still owed: every unpaid payer with an amount on any project
+// (photo = qty × price, others + VAT) — same rule as the client cards.
+function openCollectionTotal() {
+  let open = 0;
+  (state.projects || []).forEach(p => (p.payers || []).forEach(x => {
+    if (x.paid || !(Number(x.amount) > 0) || !['client', 'vendor', 'photo', 'direct'].includes(x.type)) return;
+    open += x.type === 'photo' ? (Number(x.qty) || 1) * Number(x.amount) : Math.round(Number(x.amount) * 1.18);
+  }));
+  return open;
+}
 function renderBillingPage() {
   applyBillingTab();
   renderDuplicateCleanupBanner();
@@ -3818,8 +3828,22 @@ function renderBillingPage() {
     const uniqueYearProjects = new Set(yearRecs.filter(r => !r.general).map(r => (r.client||'') + '|' + (r.project||''))).size;
     const avgPerProject = uniqueYearProjects > 0 ? Math.round(totalYear / uniqueYearProjects) : 0;
 
-    if (sumEl) sumEl.innerHTML = `
-      <div class="billing-stat"><div class="billing-stat-val">${fmtMoney(totalYear)}</div><div class="billing-stat-label">סה"כ ${billingYear}</div></div>
+    // Current year: received so far, still to collect (unpaid payers on all
+    // projects, same rule as the client cards), and the total of both.
+    const openToCollect = billingYear == nowYear ? openCollectionTotal() : 0;
+    const collectRow = billingYear == nowYear ? `
+      <div class="billing-stat" style="grid-column:1/-1;">
+        <div style="display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:16px;text-align:center;">
+          <div><div class="billing-stat-val" style="color:var(--accent);">${fmtMoney(totalYear)}</div><div class="billing-stat-label">התקבל ב-${billingYear}</div></div>
+          <div style="font-size:20px;color:var(--text3);">+</div>
+          <div><div class="billing-stat-val" style="color:var(--urgent);">${fmtMoney(openToCollect)}</div><div class="billing-stat-label">נותר לגביה</div></div>
+          <div style="font-size:20px;color:var(--text3);">=</div>
+          <div><div class="billing-stat-val">${fmtMoney(totalYear + openToCollect)}</div><div class="billing-stat-label">סה"כ שנתי כולל גביה עתידית</div></div>
+        </div>
+      </div>` : '';
+
+    if (sumEl) sumEl.innerHTML = collectRow + `
+      ${billingYear == nowYear ? '' : `<div class="billing-stat"><div class="billing-stat-val">${fmtMoney(totalYear)}</div><div class="billing-stat-label">סה"כ ${billingYear}</div></div>`}
       <div class="billing-stat"><div class="billing-stat-val">${fmtMoney(monthlyAvg)}</div><div class="billing-stat-label">ממוצע חודשי${billingYear==nowYear?' (עד כה)':''}</div></div>
       <div class="billing-stat"><div class="billing-stat-val">${fmtMoney(avgPerProject)}</div><div class="billing-stat-label">ממוצע לפרויקט · ${uniqueYearProjects} פרויקטים</div></div>
       <div class="billing-stat" style="cursor:pointer;" onclick="setMonthFilter(${nowMonth})" title="לחצי לפירוט"><div class="billing-stat-val">${fmtMoney(totalThisMonth)}</div><div class="billing-stat-label">${months[nowMonth]} (החודש)</div></div>
