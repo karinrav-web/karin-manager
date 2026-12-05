@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T08:25:35+00:00",
+  "title": "Design System: Karin Manager",
+  "extensions": {
+    "scope": "היום page (#page-morning), default skin only (html:not([data-skin])). Dark and רבנה skins keep their own rules.",
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "oklch(19.1% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "oklch(44.0% 0.009 81)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252421",
+          "#413f3c",
+          "#605d59",
+          "#807d78",
+          "#a19e9a",
+          "#c6c4c0",
+          "#f0eeec"
+        ]
+      },
+      "ink-quiet": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "canonical": "oklch(54.0% 0.012 82)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262420",
+          "#423f3b",
+          "#615d57",
+          "#817d76",
+          "#a19e98",
+          "#c6c4bf",
+          "#f0eeeb"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(91.7% 0.007 81)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#413f3c",
+          "#605d59",
+          "#7f7d79",
+          "#a09e9a",
+          "#c5c4c1",
+          "#efeeec"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "oklch(84.3% 0.011 82)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252421",
+          "#423f3b",
+          "#605d58",
+          "#807d77",
+          "#a19e99",
+          "#c6c4bf",
+          "#f0eeeb"
+        ]
+      },
+      "paper-soft": {
+        "role": "neutral",
+        "displayName": "Soft Paper",
+        "canonical": "oklch(97.0% 0.003 85)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#40403e",
+          "#5e5d5c",
+          "#7e7d7b",
+          "#9f9e9d",
+          "#c4c4c3",
+          "#efeeed"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "terracotta": {
+        "role": "secondary",
+        "displayName": "Terracotta",
+        "canonical": "oklch(50.4% 0.116 41)",
+        "tonalRamp": [
+          "#1b0300",
+          "#3e1607",
+          "#642e19",
+          "#8d472c",
+          "#b36549",
+          "#cf8b73",
+          "#edb6a2",
+          "#ffe5d6"
+        ]
+      },
+      "sage": {
+        "role": "secondary",
+        "displayName": "Sage",
+        "canonical": "oklch(56.9% 0.052 127)",
+        "tonalRamp": [
+          "#090d04",
+          "#202717",
+          "#3a442e",
+          "#576346",
+          "#768364",
+          "#98a389",
+          "#bfc8b3",
+          "#ebf1e2"
+        ]
+      },
+      "concrete": {
+        "role": "secondary",
+        "displayName": "Concrete",
+        "canonical": "oklch(69.8% 0.014 82)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#262420",
+          "#423f3a",
+          "#615d56",
+          "#817d75",
+          "#a29e97",
+          "#c7c4be",
+          "#f0eeea"
+        ]
+      },
+      "late-red": {
+        "role": "tertiary",
+        "displayName": "Late Red",
+        "canonical": "oklch(50.1% 0.178 29)",
+        "tonalRamp": [
+          "#220000",
+          "#4a0202",
+          "#761610",
+          "#a52b22",
+          "#ce4b3f",
+          "#e87a6b",
+          "#ffa99c",
+          "#ffdcd2"
+        ]
+      },
+      "shoot-violet": {
+        "role": "tertiary",
+        "displayName": "Shoot Violet",
+        "canonical": "oklch(49.1% 0.241 293)",
+        "tonalRamp": [
+          "#100030",
+          "#2b035f",
+          "#481a93",
+          "#6831c9",
+          "#8754f5",
+          "#a483ff",
+          "#c7b1ff",
+          "#f0e3ff"
+        ]
+      },
+      "shoot-violet-line": {
+        "role": "tertiary",
+        "displayName": "Shoot Violet Underline",
+        "canonical": "oklch(54.1% 0.247 293)",
+        "tonalRamp": [
+          "#110031",
+          "#2b0160",
+          "#491794",
+          "#692fcb",
+          "#8852f7",
+          "#a581ff",
+          "#c8b0ff",
+          "#f1e2ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The four top metrics; 38px under 768px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings (יעדי עריכה להיום, תכנון)."
+      },
+      "stat": {
+        "displayName": "Stat",
+        "purpose": "Today-so-far and edit-history numbers; deadline day counts at 30px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Lane heads."
+      },
+      "section-title": {
+        "displayName": "Section Title",
+        "purpose": "Card titles that open each hairline section."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Names (600), task text, rows."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metric labels and meta, untracked."
+      },
+      "icons": {
+        "displayName": "Material Symbols Outlined",
+        "purpose": "All icons, 16px inline (.ti), 22px in mobile nav."
+      }
+    },
+    "shadows": [
+      {
+        "name": "tile-hover",
+        "value": "0 1px 3px rgba(20,20,20,.06)",
+        "purpose": "Lane tiles on hover only; the only elevation on the page."
+      }
+    ],
+    "borders": [
+      {
+        "name": "ink-rule",
+        "value": "1px solid #141414",
+        "purpose": "Above each figure, under each lane head."
+      },
+      {
+        "name": "section-rule",
+        "value": "1px solid #cfcbc4",
+        "purpose": "Top of every section."
+      },
+      {
+        "name": "tile-hairline",
+        "value": "1px solid #e6e3de",
+        "purpose": "Soft-panel frame, tiles, row dividers, table frame."
+      },
+      {
+        "name": "card-frame",
+        "value": "1px solid #cfcbc4",
+        "purpose": "Working cards: tasks, deadlines, today so far."
+      }
+    ],
+    "focus": [
+      {
+        "name": "focus-ring",
+        "value": "outline:2px solid #141414; outline-offset:2px",
+        "purpose": "Every interactive element (accent resolves to ink on this page)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "border-hover",
+        "value": "border-color .15s",
+        "purpose": "Tiles and buttons darken their border to ink on hover; nothing moves."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "768px"
+      },
+      {
+        "name": "stack",
+        "value": "1000px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "The single forward action on a row.",
+      "html": "<button class=\"ds-btn-ink\">הבא: עריכה</button>",
+      "css": ".ds-btn-ink{font-family:'Open Sans',Rubik,sans-serif;font-size:12px;font-weight:600;background:#141414;color:#fff;border:1px solid #141414;border-radius:2px;padding:5px 10px;cursor:pointer;transition:background .15s}.ds-btn-ink:hover{background:#55524d;border-color:#55524d}.ds-btn-ink:focus-visible{outline:2px solid #141414;outline-offset:2px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions: add task, customize, reel steps.",
+      "html": "<button class=\"ds-btn-outline\">+ הוספת משימה</button>",
+      "css": ".ds-btn-outline{font-family:'Open Sans',Rubik,sans-serif;font-size:13px;background:#fff;color:#55524d;border:1px solid #cfcbc4;border-radius:2px;padding:6px 14px;cursor:pointer;transition:border-color .15s,color .15s}.ds-btn-outline:hover{border-color:#141414;color:#141414}.ds-btn-outline:focus-visible{outline:2px solid #141414;outline-offset:2px}"
+    },
+    {
+      "name": "Suggestion Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Reel suggestions for recent shoots.",
+      "html": "<button class=\"ds-chip\">+ הום דיזיין — וילה בהרצליה</button>",
+      "css": ".ds-chip{font-family:'Open Sans',Rubik,sans-serif;font-size:12px;background:transparent;color:#55524d;border:1px solid #cfcbc4;border-radius:2px;padding:4px 10px;cursor:pointer}.ds-chip:hover{border-color:#141414;color:#141414}.ds-chip:focus-visible{outline:2px solid #141414;outline-offset:2px}"
+    },
+    {
+      "name": "Plan Input",
+      "kind": "input",
+      "refersTo": "input-cell",
+      "description": "Per-day photo count in the work plan.",
+      "html": "<input class=\"ds-input\" value=\"10\" aria-label=\"תמונות\">",
+      "css": ".ds-input{font-family:'Open Sans',Rubik,sans-serif;width:36px;height:26px;text-align:center;font-size:13px;color:#141414;background:#fff;border:1px solid #cfcbc4;border-radius:2px;outline:none}.ds-input:focus{border-color:#141414}.ds-input:focus-visible{outline:2px solid #141414;outline-offset:2px}"
+    },
+    {
+      "name": "Metric Figure",
+      "kind": "custom",
+      "refersTo": "metric-figure",
+      "description": "One of the four figures inside the soft panel: hairline rule, label, condensed light number.",
+      "html": "<div class=\"ds-panel\" dir=\"rtl\"><div class=\"ds-metric\"><div class=\"ds-metric-l\">יעד יומי</div><div class=\"ds-metric-v\">11/19</div></div></div>",
+      "css": ".ds-panel{background:#f6f5f3;border:1px solid #e6e3de;border-radius:2px;padding:22px 28px 24px;display:inline-block}.ds-metric{font-family:'Open Sans',Rubik,sans-serif;border-top:1px solid #cfcbc4;padding-top:12px;width:180px}.ds-metric-l{font-size:12px;color:#55524d;margin-bottom:10px}.ds-metric-v{font-size:44px;line-height:1;font-weight:300;font-stretch:75%;color:#141414;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Lane Head",
+      "kind": "custom",
+      "refersTo": "lane-swatch",
+      "description": "Material swatch, lane name and count over an ink rule.",
+      "html": "<div class=\"ds-lane-head\" dir=\"rtl\"><span><i class=\"ds-sw\"></i>לסגור היום</span><span class=\"ds-count\">1</span></div>",
+      "css": ".ds-lane-head{font-family:'Open Sans',Rubik,sans-serif;display:flex;justify-content:space-between;align-items:center;width:320px;font-size:15px;font-weight:600;color:#141414;padding-bottom:10px;border-bottom:1px solid #141414}.ds-lane-head>span:first-child{display:flex;align-items:center;gap:10px}.ds-sw{display:inline-block;width:16px;height:16px;background:#9a4a2c}.ds-count{font-size:14px;font-weight:400;color:#726e67}"
+    },
+    {
+      "name": "Goal Tile",
+      "kind": "card",
+      "refersTo": "goal-tile",
+      "description": "A project in a lane: white, hairline, 2px corner, ink on hover.",
+      "html": "<div class=\"ds-tile\" dir=\"rtl\" tabindex=\"0\"><div class=\"ds-tile-top\"><span class=\"ds-tile-n\"><i class=\"ds-flag\"></i>הום דיזיין <small>· וילה בהרצליה</small></span><span class=\"ds-tile-s\">נשאר <b>38</b> · היום <b>6</b>/10</span></div><div class=\"ds-bar\"><span></span></div></div>",
+      "css": ".ds-tile{font-family:'Open Sans',Rubik,sans-serif;width:340px;background:#fff;border:1px solid #e6e3de;border-radius:2px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s;cursor:pointer}.ds-tile:hover{border-color:#141414;box-shadow:0 1px 3px rgba(20,20,20,.06)}.ds-tile:focus-visible{outline:2px solid #141414;outline-offset:2px}.ds-tile-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.ds-tile-n{font-size:14px;font-weight:600;color:#141414}.ds-tile-n small{font-weight:400;font-size:12px;color:#726e67}.ds-tile-s{font-size:12px;color:#726e67;font-variant-numeric:tabular-nums}.ds-tile-s b{font-size:15px;color:#141414}.ds-flag{display:inline-block;width:7px;height:7px;margin-inline-end:7px;background:#9a4a2c;vertical-align:middle}.ds-bar{height:3px;background:#e6e3de}.ds-bar span{display:block;height:3px;width:60%;background:#141414}"
+    },
+    {
+      "name": "Working Card",
+      "kind": "card",
+      "refersTo": "card-framed",
+      "description": "Tasks, deadlines, today so far: white, thin strong-hairline frame.",
+      "html": "<div class=\"ds-card\" dir=\"rtl\"><div class=\"ds-card-t\">תעדוף לפי דדליין</div><div class=\"ds-card-r\">סטודיו אורן — חנות קונספט</div></div>",
+      "css": ".ds-card{font-family:'Open Sans',Rubik,sans-serif;width:320px;background:#fff;border:1px solid #cfcbc4;border-radius:2px;padding:20px 22px}.ds-card-t{font-size:14px;font-weight:600;font-stretch:87%;color:#141414;margin-bottom:14px}.ds-card-r{font-size:14px;font-weight:600;color:#141414;padding:12px 0;border-top:1px solid #e6e3de}"
+    },
+    {
+      "name": "Done Lane Head",
+      "kind": "custom",
+      "refersTo": "lane-swatch",
+      "description": "The finished-today head, with a check icon instead of a swatch.",
+      "html": "<div class=\"ds-done\" dir=\"rtl\"><span><svg width=\"16\" height=\"16\" viewBox=\"0 -960 960 960\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z\"/></svg> הושלם היום</span><span class=\"ds-count\">1</span></div>",
+      "css": ".ds-done{font-family:'Open Sans',Rubik,sans-serif;display:flex;justify-content:space-between;align-items:center;width:320px;font-size:15px;font-weight:600;color:#141414;padding:18px 0 10px;border-bottom:1px solid #cfcbc4}.ds-done>span:first-child{display:flex;align-items:center;gap:6px}.ds-done .ds-count{font-size:14px;font-weight:400;color:#726e67}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Finishes Board",
+    "overview": "The day is laid out the way an interior designer pins finishes to a white board: a white sheet, hairline rules, and three material samples. Hierarchy comes from scale contrast and a strict three-step emphasis: two soft-paper panels hold what matters most (the four figures and today's goal lanes), thin white frames hold the working cards (tasks, deadlines, today so far), and everything else (reels, planning) stays open on the sheet under a hairline. The only saturated shapes are small square swatches that name the three lanes. It belongs to the same world as karinravenna.com: Open Sans, condensed light for numbers and headings, black type on white.\n\nDensity is calm rather than sparse. One 32px gutter runs through every row (figures, lanes, the tasks / deadlines / today grid), and sections are separated by 44px of white. Colour is almost absent: ink and warm greys carry the page, the three materials mark which lane a project belongs to, and red appears only when something is late or urgent.\n\nThe system was built against the incumbent look of tinted cards inside tinted panels, which Karin found boxy, crowded and homemade. That rejection is the confirmed anti-reference. After the first pass Karin asked for more emphasis and chose the two soft panels herself; they are one level deep, never nested, and their tiles stay white.",
+    "keyCharacteristics": [
+      "White sheet, ink type, warm-grey hairlines.",
+      "Condensed light Open Sans (width 75, weight 300) for figures and headings.",
+      "Three material samples only: terracotta, sage, concrete.",
+      "Red reserved for late or urgent.",
+      "Square corners (2px), flat at rest.",
+      "Three steps of emphasis: soft panel, thin frame, open sheet.",
+      "One 32px gutter for every row."
+    ],
+    "rules": [
+      {
+        "name": "The Three Samples Rule",
+        "body": "Terracotta, sage and concrete name the three lanes. They appear as small solid squares or flags, never as tile, card or panel fills. Shoot Violet is outside this rule: a calendar marker, not a material.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Alarm Rule",
+        "body": "Late Red marks lateness only. A deadline that is merely close stays ink, and an urgent task is bold ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Priority Rule",
+        "body": "Task priority is an ink scale on an 8px square: urgent ink (with a bold label), high soft ink, normal quiet ink, low strong hairline. No priority is red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Untracked Hebrew Rule",
+        "body": "Hebrew is never letter-spaced. Labels, card titles, the date and the work-plan title all sit at 0 tracking. Only the Latin KARIN RAVENNA wordmark is tracked.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Condensed light is for figures and headings only; anything you click or read as a sentence uses the plain cut.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three Steps Rule",
+        "body": "Two soft panels mark what matters most, the figures and today's goals. Thin frames hold the working cards: tasks, deadlines, today so far. Everything else stays open on the sheet under a hairline. Panels are never nested and never tinted with a material.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep emphasis to three steps: soft panels for the figures and today's goals, thin frames for tasks / deadlines / today so far, open hairline sections for the rest.",
+      "**Do** keep one 32px gutter between columns in every row.",
+      "**Do** set figures and headings in Open Sans condensed light (width 75, weight 300) with tabular numerals.",
+      "**Do** mark the three lanes with their material as a solid square: terracotta לסגור, sage בעבודה, concrete בלי יעד.",
+      "**Do** keep corners at 2px on tiles, buttons, chips and inputs, and square everywhere else.",
+      "**Do** use Material Symbols Outlined for icons.",
+      "**Do** retune the palette through the `--fb-*` variables on `#page-morning`."
+    ],
+    "donts": [
+      "**Don't** put tinted cards inside tinted panels, nest panels, or add a third soft panel.",
+      "**Don't** add shadows beyond the faint lane-tile hover.",
+      "**Don't** letter-space Hebrew.",
+      "**Don't** use Late Red for anything that is not late, or terracotta outside the לסגור lane and its deadline flag.",
+      "**Don't** introduce a fourth material colour or colour a tile by its lane. Shoot Violet is a calendar marker for the work-plan header only.",
+      "**Don't** apply these rules to the dark or רבנה skins; they keep their own blocks."
+    ]
+  }
+}

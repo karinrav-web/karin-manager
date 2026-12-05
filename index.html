@@ -1009,6 +1009,185 @@ html[data-skin="dark"] .goal-lane .goal-tile.is-done{--ln-tile:#222b20;--ln-edge
 .biz-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px;}
 .biz-cards .card{margin:0;}
 .biz-cards.btab-off{display:none!important;}
+/* היום page polish (2026-12-05): metrics fill the row (4 across, 2×2 on a phone),
+   the three bottom cards share one height, reel suggestions scroll in one line on a phone,
+   themed focus ring and text selection. */
+#page-morning .morning-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+#page-morning .metric-val{font-variant-numeric:tabular-nums;}
+#page-morning .morning-col{display:flex;flex-direction:column;}
+#page-morning .morning-col > .morning-panel,#report-bottom{flex:1 1 auto;}
+#report-bottom{display:flex;flex-direction:column;}
+#report-bottom > .card{flex:1 1 auto;margin-bottom:0;}
+.urgency-days .ud-num{font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
+.urgency-days .ud-lbl{font-size:10px;font-weight:600;margin-top:3px;}
+:where(button,a,select,input,textarea,[onclick]):focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+::selection{background:color-mix(in srgb,var(--accent) 22%,transparent);}
+@media (max-width: 768px){
+  #page-morning .morning-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  #page-morning .metric-card{padding:12px 14px;}
+  #page-morning .metric-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #reels-band .reel-sugg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;}
+  #reels-band .reel-sugg::-webkit-scrollbar{display:none;}
+  #reels-band .reel-chip{flex:none;}
+}
+/* ===== היום page redesign (2026-12-05): "finishes board", in the world of karinravenna.com.
+   Default skin only (no data-skin); the dark and רבנה skins keep their own rules.
+   White sheet, ink type, hairlines instead of boxes, Open Sans (condensed light for figures
+   and headings). Three material samples mark the lanes: terracotta = לסגור, sage = בעבודה,
+   concrete = בלי יעד. Red is kept for lateness only. Edit the --fb-* vars to retune. ===== */
+html:not([data-skin]) #page-morning{
+  --fb-ink:#141414; --fb-ink2:#55524d; --fb-ink3:#726e67; --fb-line:#e6e3de; --fb-line2:#cfcbc4; --fb-soft:#f6f5f3;
+  --fb-now:#9a4a2c; --fb-goal:#6f7d5c; --fb-free:#a29d94; --fb-late:#b3261e;
+  --text:var(--fb-ink); --text2:var(--fb-ink2); --text3:var(--fb-ink3); --border:var(--fb-line); --border2:var(--fb-line2);
+  --surface:#fff; --surface2:var(--fb-soft); --urgent:var(--fb-late);
+  background:#fff; color:var(--fb-ink);
+}
+html:not([data-skin]) #page-morning *:not(.material-symbols-outlined){font-family:'Open Sans','Rubik',sans-serif;}
+html:not([data-skin]) .main:has(#page-morning.active){background:#fff;}
+html:not([data-skin]) body:has(#page-morning.active){background:#fff;}
+html:not([data-skin]) #page-morning .eh-stat-val{font-stretch:75%;font-weight:300;font-size:34px;}
+html:not([data-skin]) #page-morning .eh-bar{border-radius:0;}
+html:not([data-skin]) body:has(#page-morning.active) .sidebar{border-inline-start:1px solid #e6e3de;}
+html:not([data-skin]) .main:has(#page-morning.active) .brand-band{background:#fff;}
+/* figures and headings: condensed light, the website's voice */
+html:not([data-skin]) #page-morning :is(.metric-val,.today-title,.page-title,.ts-nums b,.urgency-days .ud-num){font-stretch:75%;font-weight:300;letter-spacing:.01em;}
+html:not([data-skin]) #page-morning .page-date{font-size:14px !important;font-stretch:87%;letter-spacing:.04em;color:var(--fb-ink2);}
+html:not([data-skin]) #page-morning .page-header{margin-bottom:22px !important;}
+html:not([data-skin]) #page-morning .customize-btn{background:none;border:1px solid var(--fb-line2);border-radius:2px;color:var(--fb-ink2);box-shadow:none;}
+html:not([data-skin]) #page-morning .customize-btn:hover{border-color:var(--fb-ink);color:var(--fb-ink);}
+/* the four figures: no boxes, an ink rule above each */
+html:not([data-skin]) #page-morning .morning-metrics{gap:28px;margin-bottom:40px;}
+html:not([data-skin]) #page-morning .metric-card{background:none;border:none;border-top:1px solid var(--fb-ink);border-radius:0;padding:12px 0 0;box-shadow:none;}
+html:not([data-skin]) #page-morning .metric-val{font-size:44px;line-height:1;color:var(--fb-ink);}
+html:not([data-skin]) #page-morning .metric-label{font-size:12px;letter-spacing:.06em;color:var(--fb-ink2);margin:0 0 10px;}
+html:not([data-skin]) #page-morning .metric-sub{color:var(--fb-ink3);}
+/* sections: a hairline on top and air, never a filled box */
+html:not([data-skin]) #page-morning :is(.card,.urgency-card){background:none;border:none;border-top:1px solid var(--fb-line2);border-radius:0;box-shadow:none;padding:16px 0 0;}
+html:not([data-skin]) #page-morning .card-title{font-size:13px;font-weight:600;letter-spacing:.08em;font-stretch:87%;color:var(--fb-ink);margin-bottom:14px;}
+html:not([data-skin]) #page-morning .today-title{font-size:30px;color:var(--fb-ink);}
+html:not([data-skin]) #page-morning .page-title{font-size:30px !important;margin:56px 0 16px !important;}
+html:not([data-skin]) #page-morning .today-head{margin:0 0 18px;}
+html:not([data-skin]) #page-morning #report-top{margin:0 0 44px !important;}
+html:not([data-skin]) #page-morning #reels-band{margin:0 0 44px;padding:16px 0 0;}
+/* the lanes: three columns on the white sheet, each headed by its material sample */
+html:not([data-skin]) #page-morning .goal-lanes{gap:32px;
+  --ln-tile:#fff;--ln-head:var(--fb-ink);}
+html:not([data-skin]) #page-morning .goal-lane{background:none;border:none;border-radius:0;padding:0;gap:8px;}
+html:not([data-skin]) #page-morning .goal-lane.lane-now{--ln-edge:var(--fb-now);}
+html:not([data-skin]) #page-morning .goal-lane.lane-goal{--ln-edge:var(--fb-goal);}
+html:not([data-skin]) #page-morning .goal-lane.lane-free{--ln-edge:var(--fb-free);}
+html:not([data-skin]) #page-morning .goal-lane .gl-head{color:var(--fb-ink);font-size:15px;font-weight:600;padding:0 0 10px;border-bottom:1px solid var(--fb-ink);margin-bottom:4px;align-items:center;}
+html:not([data-skin]) #page-morning .gl-head > span:first-child{display:flex;align-items:center;gap:10px;}
+html:not([data-skin]) #page-morning .gl-sw{display:inline-block;width:16px;height:16px;background:var(--ln-edge);flex:none;}
+html:not([data-skin]) #page-morning .goal-lane .gl-count{background:none;color:var(--fb-ink3);padding:0;font-weight:400;font-size:14px;font-variant-numeric:tabular-nums;}
+html:not([data-skin]) #page-morning .goal-lane .goal-tile{background:#fff;border:1px solid var(--fb-line);border-radius:2px;padding:12px 14px;transition:border-color .15s;}
+html:not([data-skin]) #page-morning .goal-lane .goal-tile:hover{border-color:var(--fb-ink);}
+html:not([data-skin]) #page-morning .goal-lane .goal-tile.is-done{opacity:1;background:var(--fb-soft);border-color:transparent;}
+html:not([data-skin]) #page-morning .goal-lane .goal-tile.is-done .gt-name{color:var(--fb-ink2);}
+html:not([data-skin]) #page-morning .goal-lane .gl-head.gl-done{color:var(--fb-goal);border-top:none;border-bottom:1px solid var(--fb-line2);padding-top:18px;}
+html:not([data-skin]) #page-morning .goal-lane .gl-head.gl-done .gl-count{background:none;}
+html:not([data-skin]) #page-morning .gt-mini .gt-name{font-weight:600;}
+html:not([data-skin]) #page-morning .gt-mini-stat b{font-weight:600;}
+html:not([data-skin]) #page-morning .gl-empty{color:var(--fb-ink3);padding:8px 0;}
+html:not([data-skin]) #page-morning .goal-bar{background:var(--fb-line);border-radius:0;height:3px;}
+html:not([data-skin]) #page-morning .goal-bar span{border-radius:0;}
+.gt-flag{display:inline-block;width:7px;height:7px;margin-inline-end:7px;vertical-align:middle;position:relative;top:-1px;background:#9a4a2c;}
+.gt-flag.quick{background:#6f7d5c;border-radius:50%;}
+/* reels: hairline rows, the step bar carries the stage */
+html:not([data-skin]) #page-morning .reel-row{border:1px solid var(--fb-line);border-radius:2px;background:#fff;padding:10px 12px;}
+html:not([data-skin]) #page-morning .reel-row.stale{background:var(--fb-soft);}
+html:not([data-skin]) #page-morning .rs-step span{border-radius:0;height:3px;}
+html:not([data-skin]) #page-morning .rs-step.past span{background:var(--fb-ink3);}
+html:not([data-skin]) #page-morning .rs-step.cur span{background:var(--fb-ink);}
+html:not([data-skin]) #page-morning :is(.reel-btn,.reel-chip,.reel-add select,.reel-pub){border-radius:2px;}
+html:not([data-skin]) #page-morning .reel-btn{background:#fff;border-color:var(--fb-line2);}
+html:not([data-skin]) #page-morning .reel-btn:hover{border-color:var(--fb-ink);}
+html:not([data-skin]) #page-morning .reel-btn.go{background:var(--fb-ink);color:#fff;border-color:var(--fb-ink);}
+html:not([data-skin]) #page-morning .reel-chip{border:1px solid var(--fb-line2);color:var(--fb-ink2);}
+html:not([data-skin]) #page-morning .reel-chip:hover{border-color:var(--fb-ink);color:var(--fb-ink);}
+/* tasks: priority as a small square sample, quiet edit/delete */
+html:not([data-skin]) #page-morning .legend-dot{border-radius:0;width:8px;height:8px;}
+html:not([data-skin]) #page-morning .legend{border-bottom-color:var(--fb-line) !important;}
+html:not([data-skin]) #page-morning .task-row .priority-strip{width:8px !important;height:8px !important;min-height:0 !important;border-radius:0 !important;align-self:center;flex:none;}
+html:not([data-skin]) #page-morning .task-row > button{border-radius:2px !important;border-color:transparent !important;}
+html:not([data-skin]) #page-morning .task-row > button:hover{border-color:var(--fb-line2) !important;}
+html:not([data-skin]) #page-morning .task-check{border-radius:2px;}
+html:not([data-skin]) #page-morning .badge{border-radius:2px;}
+html:not([data-skin]) #page-morning .add-btn{border:1px solid var(--fb-line2);border-radius:2px;background:none;color:var(--fb-ink2);}
+html:not([data-skin]) #page-morning .add-btn:hover{border-color:var(--fb-ink);color:var(--fb-ink);}
+/* deadlines: big light day count, ink when on track, red only when late */
+html:not([data-skin]) #page-morning .urgency-days .ud-num{font-size:30px;}
+html:not([data-skin]) #page-morning .urgency-days.ok{color:var(--fb-ink);}
+html:not([data-skin]) #page-morning .urgency-days.warn{color:var(--fb-now);}
+html:not([data-skin]) #page-morning .urgency-days.danger{color:var(--fb-late);}
+html:not([data-skin]) #page-morning .urgency-days .ud-lbl{color:var(--fb-ink3);font-weight:400;}
+html:not([data-skin]) #page-morning .urgency-row{border-bottom-color:var(--fb-line);padding:12px 0;}
+html:not([data-skin]) #page-morning .urgency-name{font-weight:600;}
+/* today so far */
+html:not([data-skin]) #page-morning .today-sofar .ts-nums{gap:28px;margin-bottom:16px;}
+html:not([data-skin]) #page-morning .today-sofar .ts-nums b{font-size:34px;line-height:1.1;}
+html:not([data-skin]) #page-morning .report-proj-row{border-bottom-color:var(--fb-line);}
+html:not([data-skin]) #page-morning .report-proj-meta span[style*="accent"]{color:var(--fb-ink) !important;font-variant-numeric:tabular-nums;}
+/* planning grid: hairline table, quiet weekends */
+html:not([data-skin]) #page-morning .wp-scroll{border-color:var(--fb-line);border-radius:0;}
+html:not([data-skin]) #page-morning .wp-day-col.wp-nonwork{background:var(--fb-soft);}
+html:not([data-skin]) #page-morning .wp-day-col.wp-shoot{background:color-mix(in srgb,#7c3aed 12%,#fff);color:#5b21b6;}
+html:not([data-skin]) #page-morning .wp-day-col.wp-today{background:color-mix(in srgb,var(--fb-now) 8%,#fff);}
+html:not([data-skin]) #page-morning .wp-input{border-radius:2px;border-color:var(--fb-line2);font-family:'Open Sans','Rubik',sans-serif;}
+html:not([data-skin]) #page-morning .wp-input:focus{border-color:var(--fb-ink);}
+html:not([data-skin]) #page-morning :is(.wp-unplanned-left,.wp-goal-left){color:var(--fb-now);}
+html:not([data-skin]) #page-morning button[onclick^="wpPrev"],html:not([data-skin]) #page-morning button[onclick^="wpNext"]{background:#fff !important;border-radius:2px !important;font-family:inherit !important;}
+html:not([data-skin]) #page-morning #wp-title{font-stretch:87%;letter-spacing:.04em;}
+/* review fixes (same day): one 32px gutter for every row, ink scale for priority,
+   terracotta only for לסגור, red only for late, no tracked Hebrew, real icons */
+html:not([data-skin]) #page-morning{--high:var(--fb-ink2);--normal:var(--fb-ink3);--low:var(--fb-line2);--accent:var(--fb-ink);--accent-light:var(--fb-soft);}
+html:not([data-skin]) #page-morning :is(.morning-metrics,.goal-lanes){gap:32px;}
+html:not([data-skin]) #page-morning .morning-grid{gap:32px !important;}
+html:not([data-skin]) #page-morning :is(.metric-label,.card-title,.page-date,#wp-title){letter-spacing:0 !important;}
+html:not([data-skin]) #page-morning .card-title{font-size:14px;}
+html:not([data-skin]) #page-morning .badge{background:none !important;padding:0;border:none;font-weight:500;color:var(--fb-ink2);}
+html:not([data-skin]) #page-morning .badge.b-urgent{color:var(--fb-ink);font-weight:700;}
+html:not([data-skin]) #page-morning :is(.ps-urgent,#panel-tasks .legend-dot[style*="--urgent"]){background:var(--fb-ink) !important;}
+html:not([data-skin]) #page-morning .goal-lane .goal-tile.is-done{background:#fff;border-color:var(--fb-line);}
+html:not([data-skin]) #page-morning .goal-lane .gl-head.gl-done{color:var(--fb-ink);}
+html:not([data-skin]) #page-morning .urgency-days.warn{color:var(--fb-ink);}
+html:not([data-skin]) #page-morning :is(.wp-unplanned-left,.wp-goal-left){color:var(--fb-ink2);}
+html:not([data-skin]) #page-morning .eh-bar{background:var(--fb-ink);}
+html:not([data-skin]) #page-morning .eh-bar.est{background:var(--fb-line2);}
+html:not([data-skin]) #page-morning .wp-day-col.wp-nonwork{background:none;color:var(--fb-ink3);}
+html:not([data-skin]) #page-morning .wp-day-col.wp-today{background:none;box-shadow:none;}
+html:not([data-skin]) #page-morning thead .wp-day-col.wp-today{color:var(--fb-ink);font-weight:700;background:var(--fb-soft);}
+html:not([data-skin]) #page-morning .wp-day-col.wp-shoot{background:none;color:inherit;}
+html:not([data-skin]) #page-morning thead .wp-day-col.wp-shoot{color:#6d28d9;font-weight:700;box-shadow:inset 0 -2px 0 #7c3aed;}
+html:not([data-skin]) #page-morning .wp-deadline-cell{box-shadow:inset 0 0 0 1px var(--fb-ink);}
+html:not([data-skin]) #page-morning span[style*="2px solid var(--urgent)"]{border:1px solid var(--fb-ink) !important;}
+html:not([data-skin]) #page-morning .wp-finish-cell{background:none !important;outline:1px dashed var(--fb-ink2);outline-offset:-4px;}
+html:not([data-skin]) #page-morning .gt-in input{border-radius:2px;}
+html:not([data-skin]) #page-morning :is(.wp-unplanned-done,.wp-goal-done){color:var(--fb-ink2);}
+html:not([data-skin]) #page-morning .wp-finish-cell .wp-input{border-color:var(--fb-line2) !important;color:var(--fb-ink) !important;}
+html:not([data-skin]) #page-morning span[style*="var(--s-done)"]{background:none !important;border:1px dashed var(--fb-ink2) !important;}
+/* emphasis (same day, Karin's choice): the four figures and today's goals sit on soft-paper
+   panels with a hairline frame; tasks / deadlines / today-so-far get a thin frame; reels stay open */
+html:not([data-skin]) #page-morning .morning-metrics{background:var(--fb-soft);border:1px solid var(--fb-line);border-radius:2px;padding:22px 28px 24px;}
+html:not([data-skin]) #page-morning .morning-metrics .metric-card{border-top-color:var(--fb-line2);}
+html:not([data-skin]) #page-morning #report-top{background:var(--fb-soft);border:1px solid var(--fb-line);border-radius:2px;padding:24px 28px 28px;}
+html:not([data-skin]) #page-morning #report-top:empty{display:none;}
+html:not([data-skin]) #page-morning .morning-grid :is(.card,.urgency-card){border:1px solid var(--fb-line2);border-radius:2px;padding:20px 22px;background:#fff;}
+html:not([data-skin]) #page-morning .goal-lane .goal-tile:hover{box-shadow:0 1px 3px rgba(20,20,20,.06);}
+@media (max-width: 768px){ html:not([data-skin]) #page-morning :is(.morning-metrics,#report-top){padding:16px;} html:not([data-skin]) #page-morning .morning-grid :is(.card,.urgency-card){padding:16px;} }
+.material-symbols-outlined.ti{font-size:16px;line-height:1;vertical-align:-3px;}
+.task-open{font-size:13px !important;color:var(--text3);margin-inline-start:2px;}
+.ud-check{font-size:30px;line-height:1;}
+.customize-btn .material-symbols-outlined{font-size:16px;vertical-align:-3px;}
+.mobile-nav-icon .material-symbols-outlined{font-size:22px;}
+@media (max-width: 768px){
+  html:not([data-skin]) #page-morning .morning-metrics{gap:20px 16px;margin-bottom:32px;}
+  html:not([data-skin]) #page-morning .metric-val{font-size:38px;}
+  html:not([data-skin]) #page-morning .goal-lanes{gap:28px;}
+  html:not([data-skin]) #page-morning :is(#reels-band,#report-top){margin-bottom:32px !important;}
+  html:not([data-skin]) #page-morning .morning-grid{display:flex !important;flex-direction:column;gap:32px;}
+  html:not([data-skin]) .app-topbar:has(~ #page-morning.active){background:#fff;}
+}
 </style>
 </head>
 <body>
@@ -1071,7 +1250,7 @@ html[data-skin="dark"] .goal-lane .goal-tile.is-done{--ln-tile:#222b20;--ln-edge
           <div class="page-date" id="today-date" style="font-size:15px;"></div>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
-          <button class="customize-btn" onclick="toggleEl('dash-customize-bar')" title="התאמה אישית">⚙ התאמה אישית</button>
+          <button class="customize-btn" onclick="toggleEl('dash-customize-bar')" title="התאמה אישית"><span class="material-symbols-outlined">tune</span> התאמה אישית</button>
         </div>
       </div>
       <div id="dash-customize-bar" class="dash-customize-bar hidden">
@@ -1081,11 +1260,11 @@ html[data-skin="dark"] .goal-lane .goal-tile.is-done{--ln-tile:#222b20;--ln-edge
         <div class="metric-card metric-card-icon"><div class="metric-icon-circle" style="background:#fdf0ec;"><span class="material-symbols-outlined" style="color:var(--accent);">camera_alt</span></div><div><div class="metric-val" id="m-projects">0</div><div class="metric-label">פרויקטים פעילים</div></div></div>
         <div class="metric-card metric-card-icon"><div class="metric-icon-circle" style="background:#fdf0ec;"><span class="material-symbols-outlined" style="color:var(--accent);">photo_library</span></div><div><div class="metric-val" id="m-remaining">0</div><div class="metric-label">תמונות לעריכה</div></div></div>
         <div class="metric-card metric-card-icon"><div class="metric-icon-circle" style="background:#e8f4ee;"><span class="material-symbols-outlined" style="color:#2D6A4F;">check_circle</span></div><div><div class="metric-val" id="m-edited-today">0</div><div class="metric-label" id="m-edited-label">סה״כ נערכו היום</div><div class="metric-sub" id="m-edited-sub"></div></div></div>
-        <div class="metric-card metric-card-icon" style="border:2px dashed var(--border2);"><div class="metric-icon-circle" style="background:#fdf0ec;"><span class="material-symbols-outlined" style="color:var(--accent);">flag</span></div><div><div class="metric-val" id="m-goal-total">0</div><div class="metric-label">יעד יומי</div></div></div>
+        <div class="metric-card metric-card-icon"><div class="metric-icon-circle" style="background:#fdf0ec;"><span class="material-symbols-outlined" style="color:var(--accent);">flag</span></div><div><div class="metric-val" id="m-goal-total">0</div><div class="metric-label">יעד יומי</div></div></div>
       </div>
       <div class="today-split">
       <div class="card reels-card" id="reels-band">
-        <div class="reels-head"><div class="card-title" style="margin-bottom:0;">🎬 רילסים</div><span class="reels-count" id="reels-count"></span></div>
+        <div class="reels-head"><div class="card-title" style="margin-bottom:0;">רילסים</div><span class="reels-count" id="reels-count"></span></div>
         <div id="reels-list"></div>
       </div>
       <div id="report-top" style="margin-bottom:14px;"></div>
@@ -1141,9 +1320,9 @@ html[data-skin="dark"] .goal-lane .goal-tile.is-done{--ln-tile:#222b20;--ln-edge
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">תכנון חודשי — כמה תמונות לערוך בכל פרויקט, בכל יום עבודה</div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <button onclick="wpPrevMonth()" style="padding:4px 12px;font-size:13px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:6px;background:var(--surface2);cursor:pointer;">→</button>
+          <button onclick="wpPrevMonth()" title="החודש הקודם" style="padding:4px 12px;font-size:13px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:6px;background:var(--surface2);cursor:pointer;"><span class="material-symbols-outlined ti">chevron_right</span></button>
           <div id="wp-title" style="font-size:15px;font-weight:600;"></div>
-          <button onclick="wpNextMonth()" style="padding:4px 12px;font-size:13px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:6px;background:var(--surface2);cursor:pointer;">←</button>
+          <button onclick="wpNextMonth()" title="החודש הבא" style="padding:4px 12px;font-size:13px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:6px;background:var(--surface2);cursor:pointer;"><span class="material-symbols-outlined ti">chevron_left</span></button>
         </div>
         <div id="wp-table-wrap"></div>
         <div style="margin-top:10px;font-size:12px;color:var(--text3);display:flex;flex-direction:column;gap:4px;">
@@ -1412,11 +1591,11 @@ html[data-skin="dark"] .goal-lane .goal-tile.is-done{--ln-tile:#222b20;--ln-edge
 </aside>
 
 <nav class="mobile-nav">
-  <button class="mobile-nav-item active" id="mnav-morning" onclick="showPageMobile('morning',this)"><span class="mobile-nav-icon">☀</span>היום</button>
-  <button class="mobile-nav-item" id="mnav-projects" onclick="openProjectsDefaultMobile(this)"><span class="mobile-nav-icon">📁</span>פרויקטים</button>
-  <button class="mobile-nav-item" id="mnav-billing" onclick="showPageMobile('billing',this)"><span class="mobile-nav-icon">💰</span>כספים</button>
-  <button class="mobile-nav-item" id="mnav-clients" onclick="showPageMobile('clients',this)"><span class="mobile-nav-icon">👥</span>לקוחות</button>
-  <button class="mobile-nav-item" id="mnav-settings" onclick="showPageMobile('settings',this)"><span class="mobile-nav-icon">⚙</span>הגדרות</button>
+  <button class="mobile-nav-item active" id="mnav-morning" onclick="showPageMobile('morning',this)"><span class="mobile-nav-icon"><span class="material-symbols-outlined">wb_sunny</span></span>היום</button>
+  <button class="mobile-nav-item" id="mnav-projects" onclick="openProjectsDefaultMobile(this)"><span class="mobile-nav-icon"><span class="material-symbols-outlined">camera_alt</span></span>פרויקטים</button>
+  <button class="mobile-nav-item" id="mnav-billing" onclick="showPageMobile('billing',this)"><span class="mobile-nav-icon"><span class="material-symbols-outlined">payments</span></span>כספים</button>
+  <button class="mobile-nav-item" id="mnav-clients" onclick="showPageMobile('clients',this)"><span class="mobile-nav-icon"><span class="material-symbols-outlined">group</span></span>לקוחות</button>
+  <button class="mobile-nav-item" id="mnav-settings" onclick="showPageMobile('settings',this)"><span class="mobile-nav-icon"><span class="material-symbols-outlined">settings</span></span>הגדרות</button>
 </nav>
 
 <div class="modal-bg" id="goal-celebrate" style="display:none;z-index:300" onclick="if(event.target===this)closeGoalCelebration()">
@@ -2127,13 +2306,12 @@ function renderUrgency(){
     const late=calDaysLeft<0;
     const cls=done?'ok':late?'danger':daysToFinish>calDaysLeft?'danger':daysToFinish===calDaysLeft?'warn':'ok';
     const daysLabel=late?`איחור ${Math.abs(calDaysLeft)} י׳`:calDaysLeft===0?'היום!':calDaysLeft===1?'מחר':calDaysLeft+' ימים';
-    const finishNote=done?'✓ הסתיים':late?`⚠ פג תוקף, נשאר ${rem} תמ׳`:`ניתן לסיים תוך ${daysToFinish} ימים (${photosPerProj} תמ׳/יום)`;
-    const statusColor=done||(!late&&daysToFinish<=calDaysLeft)?'var(--normal)':'var(--urgent)';
+    const finishNote=done?'הסתיים':late?`⚠ פג תוקף, נשאר ${rem} תמ׳`:`ניתן לסיים תוך ${daysToFinish} ימים (${photosPerProj} תמ׳/יום)`;
+    const statusColor=done||(!late&&daysToFinish<=calDaysLeft)?'var(--text2)':'var(--urgent)';
     return `<div class="urgency-row" onclick="openProjectFromUrgency('${p.id}')" style="cursor:pointer" title="לפתיחת הפרויקט">
       <div class="urgency-days ${cls}" style="min-width:56px;text-align:center;">
-        <div style="font-size:20px;font-weight:700;line-height:1;">${done?'✓':late?'!':calDaysLeft}</div>
-        <div style="font-size:10px;opacity:0.8;margin-top:2px;">${late||done?'':daysLabel==='היום!'||daysLabel==='מחר'?'':''}</div>
-        <div style="font-size:10px;font-weight:600;">${done?'הסתיים':daysLabel}</div>
+        <div class="ud-num">${done?'<span class="material-symbols-outlined ud-check">check</span>':late?'!':calDaysLeft}</div>
+        ${done?'':`<div class="ud-lbl">${late?daysLabel:calDaysLeft===0?'היום':calDaysLeft===1?'מחר':'ימים'}</div>`}
       </div>
       <div class="urgency-info">
         <div class="urgency-name">${p.client} — ${p.title}</div>
@@ -2346,7 +2524,7 @@ function renderWorkPlan() {
     html += `<tr><td class="wp-proj-cell">
       <div class="wp-proj-name proj-link" onclick="openProjectPanel('${p.id}')">${p.client||'ללא שם'}${p.title?' — '+p.title:''}</div>
       <div class="wp-proj-meta">נשאר ${rem}${p.deadline?` · דדליין ${new Date(p.deadline).toLocaleDateString('he-IL')}`:''}</div>
-      <div class="${unplanned>0?'wp-unplanned-left':(unplanned<0?'wp-unplanned-over':'wp-unplanned-done')}">${unplanned>0?'עוד '+unplanned+' לחלק בין הימים':(unplanned<0?'מתוכנן '+(-unplanned)+' יותר מהנדרש':'✓ הכל מחולק לימים')}</div>
+      <div class="${unplanned>0?'wp-unplanned-left':(unplanned<0?'wp-unplanned-over':'wp-unplanned-done')}">${unplanned>0?'עוד '+unplanned+' לחלק בין הימים':(unplanned<0?'מתוכנן '+(-unplanned)+' יותר מהנדרש':'<span class="material-symbols-outlined ti">check</span> הכל מחולק לימים')}</div>
       <div class="wp-goal-row">
         <span>יעד לחודש</span>
         <input class="wp-input" type="number" min="0" value="${goalVal}" onchange="updateMonthlyGoal(${p.id},'${monthKey}',this.value)" />
@@ -3381,7 +3559,7 @@ function renderReport(opts = {}) {
   const goalRow = (p, draggable) => {
     const rem = Math.max(0, (p.total||0) - (p.edited||0));
     const fc = focus.byId[p.id];
-    const fIcon = fc ? (fc.tag==='critical' ? '🔥 ' : fc.tag==='quick' ? '✨ ' : '') : '';
+    const fIcon = fc ? (fc.tag==='critical' ? '<i class="gt-flag crit" title="דדליין קרוב"></i>' : fc.tag==='quick' ? '<i class="gt-flag quick" title="אפשר לסיים היום"></i>' : '') : '';
     const fNote = !fc ? '' : fc.tag==='critical' && fc.daysLeft !== null && fc.daysLeft !== undefined
       ? ` <span style="font-size:11px;color:#dc2626;">(דדליין ${fc.daysLeft<0?'פג':'בעוד '+fc.daysLeft+' י׳'})</span>`
       : fc.tag==='quick' ? ` <span style="font-size:11px;color:#0891b2;">(אפשר לסיים היום!)</span>` : '';
@@ -3407,7 +3585,7 @@ function renderReport(opts = {}) {
     return `<div class="goal-row goal-tile gt-mini${leftToGoal === 0 ? ' is-done' : ''}" ${dragAttrs} onclick="openProjectPanel('${p.id}')" title="${((p.client||'ללא שם') + (p.title ? ' · ' + p.title : '')).replace(/"/g,'&quot;')} — לחצי לפרטים ועדכון">
       <span class="gt-name">${fIcon}${p.client||'ללא שם'}${p.title ? `<small> · ${p.title}</small>` : ''}</span>
       <span class="gt-mini-stat">נשארו <b>${rem}</b></span>
-      <span class="gt-mini-stat">היום <b>${et}</b>/${gt || '—'}${leftToGoal === 0 ? ' ✓' : ''}</span>
+      <span class="gt-mini-stat">היום <b>${et}</b>/${gt || '—'}${leftToGoal === 0 ? ' <span class="material-symbols-outlined ti">check</span>' : ''}</span>
       ${carried ? `<span class="gt-mini-stat" title="${carried.n} הועברו ל-${carried.to.slice(8,10)}/${carried.to.slice(5,7)} · לביטול פתחי את הפרויקט">↪ ${carried.n}</span>` : ''}
     </div>`;
   };
@@ -3431,15 +3609,15 @@ function renderReport(opts = {}) {
       <button class="gt-pin on" onclick="setTaskCloseToday(${t.id},false)" title="להוציא מ'לסגור היום'">✕</button>
     </div>`).join('');
   const lane = (cls, title, list, empty, extra = '', tasksHtml = '', taskCount = 0) => `<div class="goal-lane ${cls}" ondragover="goalLaneOver(event)" ondragleave="goalLaneLeave(event)" ondrop="goalLaneDrop(event)">
-      <div class="gl-head"><span>${title}</span><span class="gl-count">${list.length + taskCount}</span></div>
+      <div class="gl-head"><span><i class="gl-sw"></i>${title}</span><span class="gl-count">${list.length + taskCount}</span></div>
       ${list.length ? list.map(p => goalRow(p, true)).join('') : (taskCount ? '' : `<div class="gl-empty">${empty}</div>`)}
       ${tasksHtml}
       ${extra}
     </div>`;
-  const doneBlock = doneGoalProjects.length ? `<div class="gl-head gl-done" style="margin-top:8px;"><span>✓ הושלם היום</span><span class="gl-count">${doneGoalProjects.length}</span></div>${doneGoalProjects.map(p => goalRow(p, false)).join('')}` : '';
+  const doneBlock = doneGoalProjects.length ? `<div class="gl-head gl-done" style="margin-top:8px;"><span><span class="material-symbols-outlined ti">check</span> הושלם היום</span><span class="gl-count">${doneGoalProjects.length}</span></div>${doneGoalProjects.map(p => goalRow(p, false)).join('')}` : '';
   const goalRows = editProjects.length === 0 ? '<div class="report-empty">אין פרויקטים בעריכה כרגע</div>' : `<div class="goal-lanes">
-      ${lane('lane-now', '🔥 לסגור היום', laneNow, 'גררי לכאן משימה או כרטיס, או פתחי פרויקט ולחצי על 🔥 לסגור היום', '', nowTaskHtml, nowTasks.length)}
-      ${lane('lane-goal', '🎯 בעבודה היום', laneGoal, 'עוד לא נקבעו יעדים להיום')}
+      ${lane('lane-now', 'לסגור היום', laneNow, 'גררי לכאן משימה או כרטיס, או פתחי פרויקט ולחצי על 🔥 לסגור היום', '', nowTaskHtml, nowTasks.length)}
+      ${lane('lane-goal', 'בעבודה היום', laneGoal, 'עוד לא נקבעו יעדים להיום')}
       ${lane('lane-free', 'בלי יעד היום', laneFree, 'לכל הפרויקטים יש יעד', doneBlock)}
     </div>`;
 
@@ -3449,8 +3627,8 @@ function renderReport(opts = {}) {
       <div class="report-proj-row">
         <div class="report-proj-name proj-link" onclick="openProjectPanel('${p.id}')">${p.client||'ללא שם'}</div>
         <div class="report-proj-meta">
-          ${secsToday>0?`<span>⏱ ${fmtDuration(secsToday)}</span>`:''}
-          ${photosToday>0?`<span>📷 ${photosToday} תמונות</span>`:''}
+          ${secsToday>0?`<span>${fmtDuration(secsToday)}</span>`:''}
+          ${photosToday>0?`<span>${photosToday} תמונות</span>`:''}
           ${p.edited&&p.total?`<span style="color:var(--accent)">${p.edited}/${p.total}</span>`:''}
         </div>
       </div>`).join('')
@@ -3481,7 +3659,7 @@ function renderReport(opts = {}) {
     <div class="card today-sofar">
       <div class="card-title">היום עד עכשיו</div>
       <div class="ts-nums">
-        <div><b>${fmtDuration(totalSecsToday)}</b><span>זמן עבודה</span></div>
+        <div><b>${totalSecsToday >= 60 ? fmtDuration(totalSecsToday) : '0 דק׳'}</b><span>זמן עבודה</span></div>
         <div><b>${totalPhotosToday}</b><span>תמונות</span></div>
         <div><b>${sentToClientToday}</b><span>נשלחו ללקוח</span></div>
       </div>
@@ -5194,12 +5372,12 @@ function loadDashboardSettings() {
 // source of truth for the task-row template instead of two copies drifting apart.
 function buildTasksHtml() {
   const TASK_GROUPS = [
-    {key:'עריכה',  label:'✏️ עריכה'},
-    {key:'שליחה',  label:'📤 שליחה'},
-    {key:'גביה',   label:'💰 גביה'},
-    {key:'סינון',  label:'🗂 סינון'},
-    {key:'מחכה',   label:'👀 מעקב'},
-    {key:'_other', label:'📋 כללי'},
+    {key:'עריכה',  label:'עריכה'},
+    {key:'שליחה',  label:'שליחה'},
+    {key:'גביה',   label:'גביה'},
+    {key:'סינון',  label:'סינון'},
+    {key:'מחכה',   label:'מעקב'},
+    {key:'_other', label:'כללי'},
   ];
   const known = new Set(['עריכה','שליחה','גביה','סינון','מחכה']);
   const byGroup = {};
@@ -5219,11 +5397,11 @@ function buildTasksHtml() {
       <div class="priority-strip ${PSTRIP[t.priority]||''}"></div>
       <div class="task-check ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
       <div class="task-body">
-        <div class="task-text ${t.done?'done':''}" ${pid?`onclick="goToProject(${pid})" style="cursor:pointer;" title="עבור לפרויקט"`:''}>${t.text}${pid&&!t.done?' <span style="font-size:10px;color:var(--accent);opacity:0.7;">↗</span>':''}</div>
-        <div class="task-meta">${isTaskCloseToday(t)?'<span class="task-pinned" title="נמצאת ב\'לסגור היום\'">🔥 לסגור היום</span> ':''}${t.client?t.client+' · ':''}${PLABEL[t.priority]?`<span class="badge ${PBADGE[t.priority]||''}">${PLABEL[t.priority]}</span>`:''}</div>
+        <div class="task-text ${t.done?'done':''}" ${pid?`onclick="goToProject(${pid})" style="cursor:pointer;" title="עבור לפרויקט"`:''}>${t.text}${pid&&!t.done?' <span class="material-symbols-outlined ti task-open">open_in_new</span>':''}</div>
+        <div class="task-meta">${isTaskCloseToday(t)?'<span class="task-pinned" title="נמצאת ב\'לסגור היום\'">לסגור היום</span> ':''}${t.client?t.client+' · ':''}${PLABEL[t.priority]?`<span class="badge ${PBADGE[t.priority]||''}">${PLABEL[t.priority]}</span>`:''}</div>
       </div>
-      <button onclick="editTask(${t.id})" title="ערוך" style="flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text3);display:flex;align-items:center;justify-content:center;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'">✎</button>
-      <button onclick="deleteTask(${t.id})" style="flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;color:var(--text3);display:flex;align-items:center;justify-content:center;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--urgent)';this.style.color='var(--urgent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'">✕</button>
+      <button onclick="editTask(${t.id})" title="ערוך" style="flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text3);display:flex;align-items:center;justify-content:center;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'"><span class="material-symbols-outlined ti">edit</span></button>
+      <button onclick="deleteTask(${t.id})" style="flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;color:var(--text3);display:flex;align-items:center;justify-content:center;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--urgent)';this.style.color='var(--urgent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text3)'"><span class="material-symbols-outlined ti">close</span></button>
     </div>`;
   };
 
