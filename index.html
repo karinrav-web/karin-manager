@@ -1222,6 +1222,96 @@ html:not([data-skin]) #page-morning .eh-bar{background:var(--cc-goal);}
 html:not([data-skin]) #page-morning .eh-bar.est{background:color-mix(in srgb,var(--cc-goal) 30%,#fff);}
 html:not([data-skin]) #page-morning thead .wp-day-col.wp-today{background:var(--cc-now);color:#fff;}
 html:not([data-skin]) #page-morning .wp-deadline-cell{box-shadow:inset 0 0 0 2px var(--cc-late);}
+/* ===== the rest of the app (2026-12-08): same world as the היום page, default skin only.
+   White sheet, Open Sans, ink type, hairline frames at 2px corners, the --cc-* clean colours
+   for meaning (green = money in / done, amber = soon, red = late, blue = info, purple = shoots).
+   Vars are set on body so they win over the theme swatch's inline --accent on <html>. ===== */
+html:not([data-skin]) body{
+  --cc-now:#c4572e; --cc-goal:#3f8a5a; --cc-free:#9b958b; --cc-task:#2f6fb0; --cc-soon:#d98a12; --cc-late:#c62828;
+  --bg:#fff; --surface:#fff; --surface2:#f6f5f3; --border:#e6e3de; --border2:#cfcbc4;
+  --text:#141414; --text2:#55524d; --text3:#726e67;
+  --accent:#141414; --accent-light:#f6f5f3; --radius:2px; --radius-sm:2px;
+  background:#fff; font-family:'Open Sans','Rubik',sans-serif;
+}
+html:not([data-skin]) :is(.sidebar,.main,.proj-panel,.modal) [style*="Rubik"]{font-family:inherit !important;}
+html:not([data-skin]) :is(.sidebar,.main,.proj-panel) :is(button,input,select,textarea){font-family:inherit;}
+html:not([data-skin]) .main{background:#fff;}
+html:not([data-skin]) .app-topbar{background:#fff;border-bottom:1px solid var(--border);}
+/* sidebar: white, ink, the active page marked by a soft panel and a terracotta rule */
+html:not([data-skin]) .sidebar{background:#fff;}
+html:not([data-skin]) .nav-item{border-radius:2px;}
+html:not([data-skin]) .nav-item.active{background:var(--surface2);color:var(--text);box-shadow:inset -3px 0 0 var(--cc-now);}
+html:not([data-skin]) .nav-item.active .material-symbols-outlined{color:var(--cc-now);}
+/* page titles and cards */
+html:not([data-skin]) :is(#page-projects,#page-clients,#page-billing,#page-settings) .page-title{font-size:34px;font-weight:300;font-stretch:75%;}
+html:not([data-skin]) :is(#page-projects,#page-clients,#page-billing,#page-settings) .page-header{margin-bottom:22px;}
+html:not([data-skin]) :is(#page-projects,#page-clients,#page-billing,#page-settings,.proj-panel) .card{border:1px solid var(--border2);border-radius:2px;box-shadow:none;}
+html:not([data-skin]) :is(#page-projects,#page-clients,#page-billing,#page-settings,.proj-panel) .card-title{font-size:14px;font-weight:600;color:var(--text);text-transform:none;letter-spacing:0;}
+html:not([data-skin]) :is(#page-projects,#page-clients,#page-billing,#page-settings,.proj-panel) :is(button,input,select,textarea,label[style*="border"]){border-radius:2px !important;}
+html:not([data-skin]) :is(#page-projects,#page-clients,#page-billing,#page-settings) :is(input[type="text"],input:not([type]),select,textarea):focus{border-color:var(--text) !important;outline:none;}
+html:not([data-skin]) .add-btn{border:1px solid var(--border2);border-radius:2px;background:none;color:var(--text2);}
+html:not([data-skin]) .add-btn:hover{border-color:var(--text);color:var(--text);}
+/* settings: work days in ink */
+html:not([data-skin]) .wday-btn{border-radius:2px;}
+html:not([data-skin]) .wday-btn.active{background:var(--text);border-color:var(--text);color:#fff;}
+/* projects: deadline alerts as white rows with a colour edge */
+html:not([data-skin]) #deadline-alerts > div{background:#fff !important;border:1px solid var(--border) !important;border-radius:2px !important;border-inline-start-width:4px !important;}
+html:not([data-skin]) #deadline-alerts > div[style*="#DC2626"]{border-inline-start-color:var(--cc-late) !important;}
+html:not([data-skin]) #deadline-alerts > div[style*="#D4820A"]{border-inline-start-color:var(--cc-soon) !important;}
+html:not([data-skin]) #deadline-alerts > div[style*="#0EA5E9"]{border-inline-start-color:var(--cc-task) !important;}
+html:not([data-skin]) #deadline-alerts > div > span:first-child[style*="#DC2626"]{color:var(--cc-late) !important;}
+html:not([data-skin]) #deadline-alerts > div > span:first-child[style*="#D4820A"]{color:var(--cc-soon) !important;}
+html:not([data-skin]) #deadline-alerts > div > span:first-child[style*="#0EA5E9"]{color:var(--cc-task) !important;}
+/* stage filter chips: squared, white, a colour square; the active one keeps its stage colour */
+html:not([data-skin]) #proj-stage-tabs > button{border-radius:2px !important;}
+html:not([data-skin]) #proj-stage-tabs > button[style*="background:var(--surface2)"]{background:#fff !important;}
+html:not([data-skin]) #proj-stage-tabs > button span[style*="border-radius:50%"]{border-radius:0 !important;}
+html:not([data-skin]) .pv-toggle{border-radius:2px;}
+html:not([data-skin]) .pv-toggle button{font-family:inherit;}
+/* board: soft-paper columns, white cards with hairlines */
+html:not([data-skin]) .bd-col{background:var(--surface2);border-radius:2px;}
+html:not([data-skin]) .bd-card{border-radius:2px;box-shadow:none;border:1px solid var(--border);}
+html:not([data-skin]) .bd-card:hover{border-color:var(--text);}
+html:not([data-skin]) :is(.rem-tile,.rem-badge,.bd-days,.bd-flag){border-radius:2px !important;}
+/* clients */
+html:not([data-skin]) #clients-top10 [style*="background:var(--accent)"]{background:var(--cc-goal) !important;border-radius:0 !important;}
+html:not([data-skin]) #clients-top10 [style*="height:5px"]{border-radius:0 !important;height:4px !important;}
+html:not([data-skin]) #clients-top10 [style*="color:var(--accent)"]{font-weight:600 !important;font-variant-numeric:tabular-nums;}
+html:not([data-skin]) .cl-top-rank{color:var(--text3);font-weight:400;font-size:13px !important;}
+html:not([data-skin]) #client-cards-list > div{border-color:var(--border) !important;}
+html:not([data-skin]) #client-cards-list > div > div:first-child{background:#fff !important;}
+html:not([data-skin]) #client-cards-list > div:hover{border-color:var(--text) !important;}
+html:not([data-skin]) .cl-open{color:var(--cc-soon);}
+/* money: figures in condensed light ink; tabs as ink underlines; year chips squared */
+html:not([data-skin]) .billing-summary{background:var(--surface2);border:1px solid var(--border);border-radius:2px;padding:22px 24px;gap:24px 28px;}
+html:not([data-skin]) .billing-stat{background:none;border:none;border-top:1px solid var(--border2);border-radius:0;padding:12px 0 0;text-align:start;}
+html:not([data-skin]) .billing-stat-val{font-size:38px;font-weight:300;font-stretch:75%;color:var(--text);line-height:1.05;font-variant-numeric:tabular-nums;}
+html:not([data-skin]) .billing-stat-label{font-size:12px;color:var(--text2);}
+html:not([data-skin]) .billing-tab{font-family:inherit;}
+html:not([data-skin]) .billing-tab.active{color:var(--text);border-bottom-color:var(--text);}
+html:not([data-skin]) :is(.billing-year-tab){border-radius:2px !important;font-family:inherit;}
+html:not([data-skin]) .billing-bar{background:var(--cc-goal);border-radius:0;}
+html:not([data-skin]) .billing-bar:hover,html:not([data-skin]) .billing-bar.active{background:#2f6b45;box-shadow:none;}
+html:not([data-skin]) .billing-record-amount{color:var(--text);font-variant-numeric:tabular-nums;}
+html:not([data-skin]) .billing-record-edit{opacity:.55;}
+html:not([data-skin]) .billing-record-edit:hover{opacity:1;}
+html:not([data-skin]) #page-billing .card[data-btab="credits"]{border-color:var(--border2) !important;}
+html:not([data-skin]) #page-billing .card[data-btab="credits"] input{border-color:var(--border2) !important;}
+/* a colour rule on top of the cards that carry a meaning */
+html:not([data-skin]) #page-billing .biz-cards > .card{border-top-width:3px;}
+html:not([data-skin]) #page-billing .biz-cards > .card:nth-child(1){border-top-color:var(--cc-goal);}
+html:not([data-skin]) #page-billing .biz-cards > .card:nth-child(2){border-top-color:var(--cc-soon);}
+html:not([data-skin]) #page-billing .biz-cards > .card:nth-child(3){border-top-color:#7c3aed;}
+html:not([data-skin]) #page-billing .card:has(#billing-chart){border-top:3px solid var(--cc-goal);}
+html:not([data-skin]) #page-clients .card:has(#clients-top10){border-top:3px solid var(--cc-goal);}
+html:not([data-skin]) .billing-stat [style*="color:var(--urgent)"],html:not([data-skin]) .billing-stat-val[style*="urgent"]{color:var(--cc-soon) !important;}
+/* project / client side panel */
+html:not([data-skin]) .proj-panel{background:#fff;}
+html:not([data-skin]) .proj-panel :is(.pp-stat,.pp-head){border-radius:2px;}
+html:not([data-skin]) .pp-stat{background:var(--surface2);}
+html:not([data-skin]) .pp-stat-v{font-weight:300;font-stretch:75%;font-size:34px;}
+html:not([data-skin]) .pp-tab.active,html:not([data-skin]) .pp-tab.on{color:var(--text);border-bottom-color:var(--text);}
+html:not([data-skin]) .stage-btn{border-radius:2px;font-family:inherit;}
 .material-symbols-outlined.ti{font-size:16px;line-height:1;vertical-align:-3px;}
 .task-open{font-size:13px !important;color:var(--text3);margin-inline-start:2px;}
 .ud-check{font-size:30px;line-height:1;}
@@ -1418,7 +1508,7 @@ html:not([data-skin]) #page-morning .wp-deadline-cell{box-shadow:inset 0 0 0 2px
           <span id="client-cards-count" style="font-size:12px;font-weight:400;color:var(--text3);"></span>
         </div>
         <div class="cl-controls">
-          <input id="client-search" type="text" placeholder="🔍 חיפוש לקוח או פרויקט..." oninput="renderClientCards()" />
+          <input id="client-search" type="text" placeholder="חיפוש לקוח או פרויקט..." oninput="renderClientCards()" />
           <label class="cl-ctl">מיון
             <select id="client-sort" onchange="renderClientCards()">
               <option value="revenue">לפי הכנסות</option>
@@ -1495,20 +1585,20 @@ html:not([data-skin]) #page-morning .wp-deadline-cell{box-shadow:inset 0 0 0 2px
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">גיבוי ושחזור</div>
         <div style="max-width:320px;">
-          <button onclick="exportBackup()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;margin-bottom:6px;">💾 ייצוא גיבוי</button>
+          <button onclick="exportBackup()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;margin-bottom:6px;">ייצוא גיבוי</button>
           <label style="width:100%;display:block;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;text-align:center;margin-bottom:6px;">
-          📂 ייבוא גיבוי
+          ייבוא גיבוי
           <input type="file" accept=".json" onchange="importBackup(event)" style="display:none" />
           </label>
-          <button onclick="showRestoreMenu()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;margin-bottom:6px;">🔄 שחזר גיבוי אוטומטי</button>
+          <button onclick="showRestoreMenu()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;margin-bottom:6px;">שחזר גיבוי אוטומטי</button>
           <div id="auto-backup-list" class="hidden" style="margin-bottom:6px;"></div>
         </div>
       </div>
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">אבטחה</div>
         <div style="max-width:320px;">
-          <button onclick="changePin()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);cursor:pointer;margin-bottom:6px;">🔒 שנה קוד גישה</button>
-          <button onclick="resetAll()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);cursor:pointer;">🗑 מחק הכל</button>
+          <button onclick="changePin()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);cursor:pointer;margin-bottom:6px;">שנה קוד גישה</button>
+          <button onclick="resetAll()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);cursor:pointer;">מחק הכל</button>
         </div>
       </div>
     </div>
@@ -1519,7 +1609,7 @@ html:not([data-skin]) #page-morning .wp-deadline-cell{box-shadow:inset 0 0 0 2px
         <div><div class="page-title">כספים</div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
           <label style="padding:8px 16px;font-size:13px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text2);cursor:pointer;">
-            📥 ייבוא CSV
+            ייבוא CSV
             <input type="file" accept=".csv" onchange="importBillingCSV(event)" style="display:none"/>
           </label>
           <label style="padding:8px 16px;font-size:13px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text2);cursor:pointer;" title="דוח ריכוז תנועות למנהל החשבונות (xls)">
@@ -1531,7 +1621,7 @@ html:not([data-skin]) #page-morning .wp-deadline-cell{box-shadow:inset 0 0 0 2px
         </div>
       </div>
       <div style="margin-bottom:14px;position:relative;">
-        <input id="billing-search" type="text" placeholder="🔍 חיפוש לקוח, ספק, פרויקט..." oninput="renderBillingSearch()" style="width:100%;padding:9px 14px;font-size:13px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);box-sizing:border-box;outline:none;" />
+        <input id="billing-search" type="text" placeholder="חיפוש לקוח, ספק, פרויקט..." oninput="renderBillingSearch()" style="width:100%;padding:9px 14px;font-size:13px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);box-sizing:border-box;outline:none;" />
         <button id="billing-search-clear" onclick="clearBillingSearch()" style="display:none;position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:16px;color:var(--text3);cursor:pointer;">✕</button>
       </div>
       <div id="billing-search-results" style="display:none;margin-bottom:18px;"></div>
@@ -1561,7 +1651,7 @@ html:not([data-skin]) #page-morning .wp-deadline-cell{box-shadow:inset 0 0 0 2px
       </div>
       <div class="card" data-btab="credits" style="margin-bottom:18px;border-color:#c4b5fd;">
         <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">
-          <span>💜 זיכויים ללקוחות</span>
+          <span>זיכויים ללקוחות</span>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
           <input id="credit-client" placeholder="שם לקוח" style="flex:1;min-width:100px;padding:6px 10px;font-size:13px;border:1px solid #c4b5fd;border-radius:var(--radius-sm);font-family:'Rubik',sans-serif;" />
@@ -1604,13 +1694,13 @@ html:not([data-skin]) #page-morning .wp-deadline-cell{box-shadow:inset 0 0 0 2px
       <div class="page-header">
         <div class="page-title" id="proj-page-title">פרויקטים</div>
         <div class="pv-toggle" id="proj-view-toggle"></div>
-        <button onclick="openQuoteModal()" style="padding:7px 16px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-light);color:var(--accent);cursor:pointer;font-weight:500;">📄 הצעת מחיר</button>
-        <button onclick="collapseAll()" style="padding:7px 16px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text2);cursor:pointer;">▲ קפל הכל</button>
+        <button onclick="openQuoteModal()" style="padding:7px 16px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-light);color:var(--accent);cursor:pointer;font-weight:500;">הצעת מחיר</button>
+        <button onclick="collapseAll()" style="padding:7px 16px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text2);cursor:pointer;">קפל הכל</button>
         <button id="sort-toggle-btn" onclick="toggleProjectSort()" style="padding:7px 16px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text2);cursor:pointer;">📅 לפי תאריך</button>
         <button id="sort-deadline-btn" onclick="toggleDeadlineSort()" style="padding:7px 16px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text2);cursor:pointer;">⏰ לפי דדליין</button>
       </div>
       <div id="deadline-alerts" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
-      <input id="proj-search" type="text" placeholder="🔍 חיפוש לפי לקוח או שם פרויקט..." oninput="renderProjects(this.value)" style="width:100%;padding:8px 14px;font-size:13px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);margin-bottom:14px;box-sizing:border-box;outline:none;" />
+      <input id="proj-search" type="text" placeholder="חיפוש לפי לקוח או שם פרויקט..." oninput="renderProjects(this.value)" style="width:100%;padding:8px 14px;font-size:13px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);margin-bottom:14px;box-sizing:border-box;outline:none;" />
       <div id="proj-stage-tabs" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;"></div>
       <div id="projects-list"></div>
       <button class="add-btn" onclick="toggleEl('add-proj-form')">+ פרויקט חדש</button>
@@ -1783,7 +1873,7 @@ html:not([data-skin]) #page-morning .wp-deadline-cell{box-shadow:inset 0 0 0 2px
       <button class="btn-cancel" onclick="closeICLink()">ביטול</button>
     </div>
     <div id="icl-head" style="font-size:13px;background:var(--bg);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px;"></div>
-    <input id="icl-q" type="text" placeholder="🔍 חיפוש לקוח, פרויקט או ספק..." oninput="renderICLink()" style="width:100%;box-sizing:border-box;padding:9px 12px;font-size:14px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:8px;background:var(--surface);color:var(--text);"/>
+    <input id="icl-q" type="text" placeholder="חיפוש לקוח, פרויקט או ספק..." oninput="renderICLink()" style="width:100%;box-sizing:border-box;padding:9px 12px;font-size:14px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:8px;background:var(--surface);color:var(--text);"/>
     <div id="icl-body"></div>
   </div>
 </div>
@@ -3775,7 +3865,7 @@ function renderBillingSearch() {
           ${r.designerFee>0||supplierStr?`<div class="billing-record-sub">${r.designerFee>0?'מעצבת '+fmtMoney(r.designerFee):''}${r.designerFee>0&&supplierStr?' · ':''}${supplierStr}</div>`:''}
         </div>
         <div class="billing-record-amount">${fmtMoney(r.total)}</div>
-        <button class="billing-record-edit" onclick="openBillingModal(${r.id})">✏️</button>
+        <button class="billing-record-edit" onclick="openBillingModal(${r.id})"><span class="material-symbols-outlined ti">edit</span></button>
       </div>`;
     }).join('');
     const total = matchingRecs.reduce((s,r)=>s+(r.total||0),0);
@@ -3888,7 +3978,7 @@ function renderDuplicateCheck() {
           : '<span style="font-size:11px;color:var(--high);background:var(--accent-light);padding:2px 8px;border-radius:10px;">מקושר לתשלום פעיל</span>'
         }
         <span style="margin-inline-start:auto;display:flex;gap:6px;">
-          <button onclick="openBillingModal(${r.id})" style="padding:2px 8px;font-size:11px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:4px;background:transparent;color:var(--text3);cursor:pointer;">✏️</button>
+          <button onclick="openBillingModal(${r.id})" style="padding:2px 8px;font-size:11px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:4px;background:transparent;color:var(--text3);cursor:pointer;"><span class="material-symbols-outlined ti">edit</span></button>
           <button onclick="deleteBillingRecordById(${r.id})" style="padding:2px 8px;font-size:11px;font-family:'Rubik',sans-serif;border:1px solid var(--urgent);border-radius:4px;background:transparent;color:var(--urgent);cursor:pointer;">🗑 מחק</button>
         </span>
       </div>`;
@@ -4203,7 +4293,7 @@ function renderBillingPage() {
                 <div class="billing-record-client">${recClientHtml(r)} ${recProjHtml(r)}</div>
               </div>
               <div class="billing-record-amount">${fmtMoney(r.total)}</div>
-              <button class="billing-record-edit" onclick="openBillingModal(${r.id})">✏️</button>
+              <button class="billing-record-edit" onclick="openBillingModal(${r.id})"><span class="material-symbols-outlined ti">edit</span></button>
             </div>`;
           }).join('') : '<div style="color:var(--text3);font-size:13px;padding:8px 0;text-align:center;">אין רשומות בחודש זה</div>'}
         </div>`;
@@ -4260,7 +4350,7 @@ function renderBillingPage() {
           ${r.designerFee>0||supplierStr?`<div class="billing-record-sub">${r.designerFee>0?'מעצבת '+fmtMoney(r.designerFee):''}${r.designerFee>0&&supplierStr?' · ':''}${supplierStr}</div>`:''}
         </div>
         <div class="billing-record-amount">${fmtMoney(r.total)}</div>
-        <button class="billing-record-edit" onclick="openBillingModal(${r.id})">✏️</button>
+        <button class="billing-record-edit" onclick="openBillingModal(${r.id})"><span class="material-symbols-outlined ti">edit</span></button>
       </div>`;
     }).join('') : '<div style="color:var(--text3);font-size:13px;padding:16px 0;text-align:center;">אין רשומות</div>';
   }
@@ -4320,7 +4410,7 @@ function renderClientsTop10(stats) {
   const val = s => byYear ? s.yearRevenue : s.revenue;
   const top = stats.filter(s => val(s) > 0).sort((a, b) => val(b) - val(a)).slice(0, 10);
   const max = top.length ? val(top[0]) : 1;
-  const medals = ['🥇', '🥈', '🥉'];
+  const medals = [];
   el.innerHTML = top.map((s, i) => `<div class="cl-top-row" onclick="openClientPanel('${jsq(s.name)}')">
       <div class="cl-top-rank" style="font-size:${i < 3 ? '16' : '13'}px;">${medals[i] || i + 1}</div>
       <div style="flex:1;min-width:0;">
@@ -4431,7 +4521,7 @@ function renderClientCards() {
       const dateStr = r.date ? r.date.slice(8)+'/'+r.date.slice(5,7)+'/'+r.date.slice(0,4) : '';
       const displayName = r.projTitle || r.project || '—';
       const subLabel = r.projTitle && r.location ? `<span style="font-size:11px;color:var(--text3);">${r.location}</span>` : (!r.projTitle && r.location && r.location !== r.project) ? `<span style="font-size:11px;color:var(--text3);">${r.location}</span>` : '';
-      const editBtn = r.recordIds.length ? `<button onclick="openBillingModal(${r.recordIds[0]})" style="padding:2px 8px;font-size:11px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:4px;background:transparent;color:var(--text3);cursor:pointer;flex-shrink:0;">✏️</button>` : '';
+      const editBtn = r.recordIds.length ? `<button onclick="openBillingModal(${r.recordIds[0]})" style="padding:2px 8px;font-size:11px;font-family:'Rubik',sans-serif;border:1px solid var(--border2);border-radius:4px;background:transparent;color:var(--text3);cursor:pointer;flex-shrink:0;"><span class="material-symbols-outlined ti">edit</span></button>` : '';
       // s.amount is already the stored total for vendor suppliers (VAT-inclusive,
       // set once when marked paid) — don't re-apply VAT here, that was double-counting
       // it on screen (though never in the actual r.total). Photo suppliers store a
@@ -5044,7 +5134,7 @@ function renderICountCompare() {
   const sec = (title, sub, body, open) => `<details ${open ? 'open' : ''} style="margin-top:14px;"><summary style="cursor:pointer;font-weight:600;font-size:14px;">${title}</summary><div style="font-size:12px;color:var(--text2);margin:4px 0 6px;">${sub}</div>${body || '<div class="cp-empty">אין</div>'}</details>`;
   const row = (inner) => `<div class="cp-row" style="flex-wrap:nowrap;">${inner}</div>`;
   const missingHtml = c.missing.map((d, i) => row(`<span class="cp-date">${fd(d.date)}</span><span style="flex:1;min-width:0;">${d.name}<span class="cp-sub"> · ${d.kind} ${d.num}</span></span><b style="white-space:nowrap;">${fmtMoney(d.amount)}</b><button class="edit-btn" style="font-size:11px;white-space:nowrap;" onclick="icOpenLink(${i})">שיוך</button>`)).join('');
-  const extraHtml = c.extra.map(p => row(`<span class="cp-date">${fd(p.rec.date)}</span><span style="flex:1;min-width:0;">${p.name || '—'}<span class="cp-sub"> · ${p.rec.general ? 'הכנסה כללית' : (p.rec.client || '')}${p.rec.project ? ' · ' + p.rec.project : ''}</span></span><b style="white-space:nowrap;">${fmtMoney(p.amount)}</b><button class="panel-link-btn" onclick="icEditRec(${p.rec.id})" aria-label="עריכה">✏️</button>`)).join('');
+  const extraHtml = c.extra.map(p => row(`<span class="cp-date">${fd(p.rec.date)}</span><span style="flex:1;min-width:0;">${p.name || '—'}<span class="cp-sub"> · ${p.rec.general ? 'הכנסה כללית' : (p.rec.client || '')}${p.rec.project ? ' · ' + p.rec.project : ''}</span></span><b style="white-space:nowrap;">${fmtMoney(p.amount)}</b><button class="panel-link-btn" onclick="icEditRec(${p.rec.id})" aria-label="עריכה"><span class="material-symbols-outlined ti">edit</span></button>`)).join('');
   const pairHtml = arr => arr.map(m => row(`<span class="cp-date">${fd(m.doc.date)}</span><span style="flex:1;min-width:0;">${m.doc.name}<span class="cp-sub"> ↔ ${m.piece.name || m.piece.rec.client || '—'}${m.piece.rec.project ? ' · ' + m.piece.rec.project : ''} (${fd(m.piece.rec.date)})</span></span><b style="white-space:nowrap;">${fmtMoney(m.doc.amount)}</b>`)).join('');
   document.getElementById('ic-body').innerHTML = `
     <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">${c.range ? `תקופת הדוח: ${fd(c.range.from)}/${c.range.from.slice(0, 4)} – ${fd(c.range.to)}/${c.range.to.slice(0, 4)} · ` : ''}ההשוואה רק מציגה — שום דבר לא משתנה בלי שתלחצי.</div>
@@ -5687,7 +5777,7 @@ function renderDeadlineAlerts() {
     .sort((a,b) => a.days - b.days);
   if (!urgent.length) { el.innerHTML = ''; return; }
   el.innerHTML = urgent.map(({p, days}) => {
-    const label = days < 0 ? `⚠ איחור ${Math.abs(days)} ימים` : days === 0 ? '⏰ היום!' : days === 1 ? '⏰ מחר' : `⏰ ${days} ימים`;
+    const label = days < 0 ? `איחור ${Math.abs(days)} ימים` : days === 0 ? 'היום' : days === 1 ? 'מחר' : `${days} ימים`;
     const color = days <= 0 ? '#DC2626' : days <= 2 ? '#D4820A' : '#0EA5E9';
     return `<div style="display:flex;align-items:center;gap:10px;padding:8px 14px;background:${color}18;border:1px solid ${color}50;border-radius:8px;font-size:13px;">
       <span style="font-weight:700;color:${color};">${label}</span>
@@ -5737,7 +5827,7 @@ function legacyListHtml(list) {
         <span style="font-size:10px;padding:1px 8px;border-radius:10px;background:var(--surface2);color:var(--text2);">ארכיון</span>
         <span class="cp-date">${fd(g.date)}</span>
         <span style="font-size:14px;font-weight:600;color:var(--accent);white-space:nowrap;">${fmtMoney(g.total)}</span>
-        ${g.ids.map(id => `<button class="panel-link-btn" onclick="openBillingModal(${id})" aria-label="עריכת רשומת ההכנסה">✏️</button>`).join('')}
+        ${g.ids.map(id => `<button class="panel-link-btn" onclick="openBillingModal(${id})" aria-label="עריכת רשומת ההכנסה"><span class="material-symbols-outlined ti">edit</span></button>`).join('')}
       </div>
       ${g.designerFee > 0 || sup ? `<div style="font-size:12px;color:var(--text2);margin-top:5px;">${g.designerFee > 0 ? 'מהלקוח ' + fmtMoney(g.designerFee) : ''}${g.designerFee > 0 && sup ? ' · ' : ''}${sup}</div>` : ''}
     </div>`;
@@ -5755,7 +5845,7 @@ function setProjView(v, silent) {
 function renderProjViewToggle() {
   const el = document.getElementById('proj-view-toggle'); if (!el) return;
   const b = (v, label) => `<button class="${projView === v ? 'on' : ''}" onclick="setProjView('${v}')">${label}</button>`;
-  el.innerHTML = b('board', '▦ לוח') + b('list', '☰ רשימה');
+  el.innerHTML = b('board', 'לוח') + b('list', 'רשימה');
   const sortBtns = document.querySelectorAll('#page-projects .page-header button[onclick*="Sort"], #page-projects .page-header button[onclick*="collapseAll"]');
   sortBtns.forEach(x => x.style.display = projView === 'board' ? 'none' : '');
   const tabs = document.getElementById('proj-stage-tabs'); if (tabs) tabs.classList.toggle('pv-board', projView === 'board');
@@ -5964,7 +6054,7 @@ function projectCardHtml(p, _allFinish, inPanel) {
     const _ppStages = `      <div class="stage-row" style="margin-top:10px;">${stages}</div>`;
     const _ppCtrl = `      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding:7px 10px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">
         <div style="display:flex;align-items:center;gap:4px;">
-          <span style="font-size:12px;color:var(--text3);">✏️</span>
+          <span style="font-size:12px;color:var(--text3);"><span class="material-symbols-outlined ti">edit</span></span>
           <input type="number" value="${et}" min="0" id="editedtoday-${p.id}" onchange="updateEditedToday(${p.id},this.value)"
             style="width:44px;border:1px solid var(--border2);border-radius:4px;background:var(--surface);font-size:13px;font-weight:600;color:var(--text);font-family:'Rubik',sans-serif;text-align:center;padding:2px 4px;outline:none;" />
           <span style="font-size:12px;color:var(--text3);">/${p.total}</span>
@@ -6016,7 +6106,7 @@ function projectCardHtml(p, _allFinish, inPanel) {
           <span class="session-date">${dstr}${l.manual?'&nbsp;✍️':''}</span>
           <span class="session-dur">${fmtTime(l.seconds)}</span>
           <div class="session-act">
-            <button onclick="editTimerSession(${p.id},${l.id})">✏️</button>
+            <button onclick="editTimerSession(${p.id},${l.id})"><span class="material-symbols-outlined ti">edit</span></button>
             <button onclick="deleteTimerSession(${p.id},${l.id})" style="color:var(--urgent)">🗑</button>
           </div>
         </div>
@@ -6232,7 +6322,7 @@ function clientPanelHtml(name) {
       <span style="flex:1;font-weight:500;">${h.name}${h.location ? `<span class="cp-sub"> · ${h.location}</span>` : ''}</span>
       <span style="font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap;">${fmtMoney(h.total)}</span>
       <span class="cp-date">${fmtD(h.date)}</span>
-      <button class="panel-link-btn" onclick="openBillingModal(${h.ids[0]})" aria-label="עריכה">✏️</button>
+      <button class="panel-link-btn" onclick="openBillingModal(${h.ids[0]})" aria-label="עריכה"><span class="material-symbols-outlined ti">edit</span></button>
     </div>` }))
   ].sort((a, b) => (b.d || '').localeCompare(a.d || ''));
   const projCount = projs.length + hist.length;
@@ -6248,7 +6338,7 @@ function clientPanelHtml(name) {
       <span style="flex:1;">${r.project || '—'}${(r.suppliers || []).length ? `<span class="cp-sub"> · ${r.suppliers.map(x => x.name).filter(Boolean).join(', ')}</span>` : ''}</span>
       <span style="font-weight:600;color:var(--accent);white-space:nowrap;">${fmtMoney(r.total || 0)}</span>
       <span class="cp-date">${fmtD(r.date)}</span>
-      <button class="panel-link-btn" onclick="openBillingModal(${r.id})" aria-label="עריכה">✏️</button>
+      <button class="panel-link-btn" onclick="openBillingModal(${r.id})" aria-label="עריכה"><span class="material-symbols-outlined ti">edit</span></button>
     </div>`).join('') || '<div class="cp-empty">אין תשלומים רשומים</div>';
   return `<div class="pp">
     <div class="pp-head">
