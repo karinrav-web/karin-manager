@@ -1175,6 +1175,53 @@ html:not([data-skin]) #page-morning #report-top:empty{display:none;}
 html:not([data-skin]) #page-morning .morning-grid :is(.card,.urgency-card){border:1px solid var(--fb-line2);border-radius:2px;padding:20px 22px;background:#fff;}
 html:not([data-skin]) #page-morning .goal-lane .goal-tile:hover{box-shadow:0 1px 3px rgba(20,20,20,.06);}
 @media (max-width: 768px){ html:not([data-skin]) #page-morning :is(.morning-metrics,#report-top){padding:16px;} html:not([data-skin]) #page-morning .morning-grid :is(.card,.urgency-card){padding:16px;} }
+/* clean colour (2026-12-08, Karin: "keep it clean, add a few clean colours so things stand out").
+   One flat colour per meaning, used as rules, edges, swatches and small figures, never as big fills:
+   terracotta = לסגור / projects, green = progress and done, blue = tasks, purple = shoots,
+   amber = soon, red = late. Edit the --cc-* vars to retune. */
+html:not([data-skin]) #page-morning{
+  --cc-now:#c4572e; --cc-goal:#3f8a5a; --cc-free:#9b958b; --cc-task:#2f6fb0; --cc-soon:#d98a12; --cc-late:#c62828;
+  --fb-now:var(--cc-now); --fb-goal:var(--cc-goal); --fb-free:var(--cc-free); --fb-late:var(--cc-late); --urgent:var(--cc-late);
+  --high:var(--cc-soon); --normal:var(--cc-task); --low:#c9c4bc;
+}
+/* the four figures: a 3px colour rule on top of each */
+html:not([data-skin]) #page-morning .morning-metrics .metric-card{border-top:3px solid var(--cc-mc,var(--fb-ink));padding-top:12px;}
+html:not([data-skin]) #page-morning .morning-metrics .metric-card:nth-child(1){--cc-mc:var(--cc-now);}
+html:not([data-skin]) #page-morning .morning-metrics .metric-card:nth-child(2){--cc-mc:var(--cc-soon);}
+html:not([data-skin]) #page-morning .morning-metrics .metric-card:nth-child(3){--cc-mc:var(--cc-goal);}
+html:not([data-skin]) #page-morning .morning-metrics .metric-card:nth-child(4){--cc-mc:var(--cc-task);}
+/* lanes: colour rule under the head, colour edge on each tile, coloured progress */
+html:not([data-skin]) #page-morning .goal-lane .gl-head{border-bottom:3px solid var(--ln-edge);}
+html:not([data-skin]) #page-morning .goal-lane .goal-tile{border-inline-start:4px solid var(--ln-edge);}
+html:not([data-skin]) #page-morning .goal-lane .goal-tile .goal-bar span{background:var(--ln-edge);}
+html:not([data-skin]) #page-morning .goal-lane .goal-tile.is-done{border-inline-start-color:var(--cc-goal);}
+html:not([data-skin]) #page-morning .goal-lane .gl-head.gl-done{color:var(--cc-goal);border-bottom:1px solid var(--cc-goal);}
+html:not([data-skin]) #page-morning .goal-lane .is-done .material-symbols-outlined{color:var(--cc-goal);}
+/* tasks: coloured priority squares again, urgent badge in red */
+html:not([data-skin]) #page-morning :is(.ps-urgent,#panel-tasks .legend-dot[style*="--urgent"]){background:var(--cc-late) !important;}
+html:not([data-skin]) #page-morning .badge.b-urgent{color:var(--cc-late);}
+/* the three bottom cards: a colour rule on top */
+html:not([data-skin]) #page-morning .morning-grid > *{--cc-card:var(--fb-line2);}
+html:not([data-skin]) #page-morning #mcol-left{--cc-card:var(--cc-task);}
+html:not([data-skin]) #page-morning #mcol-right{--cc-card:var(--cc-late);}
+html:not([data-skin]) #page-morning #mcol-today{--cc-card:var(--cc-goal);}
+html:not([data-skin]) #page-morning .morning-grid :is(.card,.urgency-card){border-top:3px solid var(--cc-card);}
+/* deadlines: green on track, amber soon, red late */
+html:not([data-skin]) #page-morning .urgency-days.ok{color:var(--cc-goal);}
+html:not([data-skin]) #page-morning .urgency-days.warn{color:var(--cc-soon);}
+html:not([data-skin]) #page-morning .urgency-days.danger{color:var(--cc-late);}
+/* today so far: coloured figures */
+html:not([data-skin]) #page-morning .today-sofar .ts-nums > *:nth-child(1) b{color:var(--cc-task);}
+html:not([data-skin]) #page-morning .today-sofar .ts-nums > *:nth-child(2) b{color:var(--cc-goal);}
+html:not([data-skin]) #page-morning .today-sofar .ts-nums > *:nth-child(3) b{color:var(--cc-now);}
+/* reels: current step in terracotta, "next" button stays ink */
+html:not([data-skin]) #page-morning .rs-step.cur span{background:var(--cc-now);}
+html:not([data-skin]) #page-morning .rs-step.past span{background:var(--cc-goal);}
+/* history bars and today's column in the plan */
+html:not([data-skin]) #page-morning .eh-bar{background:var(--cc-goal);}
+html:not([data-skin]) #page-morning .eh-bar.est{background:color-mix(in srgb,var(--cc-goal) 30%,#fff);}
+html:not([data-skin]) #page-morning thead .wp-day-col.wp-today{background:var(--cc-now);color:#fff;}
+html:not([data-skin]) #page-morning .wp-deadline-cell{box-shadow:inset 0 0 0 2px var(--cc-late);}
 .material-symbols-outlined.ti{font-size:16px;line-height:1;vertical-align:-3px;}
 .task-open{font-size:13px !important;color:var(--text3);margin-inline-start:2px;}
 .ud-check{font-size:30px;line-height:1;}
