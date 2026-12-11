@@ -2832,19 +2832,21 @@ function projectYearAvg(y) {
   getBillingRecords().forEach(r => {
     if (r.general) return;
     const p = r.projectId != null ? byId[r.projectId] : null;
+    if (p && p.proBono) return;
     const d = (p && p.date) || r.date || '';
     if (!d.startsWith(y)) return;
     const k = p ? 'p' + p.id : 'r' + r.id;
     val[k] = (val[k] || 0) + (Number(r.total) || 0);
   });
   (state.projects || []).forEach(p => {
-    if (!(p.date || '').startsWith(y)) return;
+    if (p.proBono || !(p.date || '').startsWith(y)) return;
     const o = projectOpenAmount(p);
     if (o) val['p' + p.id] = (val['p' + p.id] || 0) + o;
   });
   const vals = Object.values(val).filter(v => v > 0);
   const sum = vals.reduce((s, v) => s + v, 0);
-  return { count: vals.length, sum, avg: vals.length ? Math.round(sum / vals.length) : 0 };
+  const proBono = (state.projects || []).filter(p => p.proBono && (p.date || '').startsWith(y)).length;
+  return { count: vals.length, sum, avg: vals.length ? Math.round(sum / vals.length) : 0, proBono };
 }
 
 // Shoot days still ahead this year, from the purple events in Google Calendar
@@ -4244,7 +4246,7 @@ function renderBillingPage() {
     if (sumEl) sumEl.innerHTML = collectRow + `
       ${billingYear == nowYear ? '' : `<div class="billing-stat"><div class="billing-stat-val">${fmtMoney(totalYear)}</div><div class="billing-stat-label">סה"כ ${billingYear}</div></div>`}
       <div class="billing-stat"><div class="billing-stat-val">${fmtMoney(monthlyAvg)}</div><div class="billing-stat-label">ממוצע חודשי${billingYear==nowYear?' (עד כה)':''}</div></div>
-      <div class="billing-stat"><div class="billing-stat-val">${fmtMoney(avgPerProject)}</div><div class="billing-stat-label">ממוצע לפרויקט · ${uniqueYearProjects} פרויקטים</div><div style="font-size:11px;color:var(--text3);margin-top:2px;">לפי שנת הפרויקט, כולל מה שעוד לא שולם${paPrev.avg ? ` · ${billingYear - 1}: ${fmtMoney(paPrev.avg)}` : ''}</div></div>
+      <div class="billing-stat"><div class="billing-stat-val">${fmtMoney(avgPerProject)}</div><div class="billing-stat-label">ממוצע לפרויקט · ${uniqueYearProjects} פרויקטים</div><div style="font-size:11px;color:var(--text3);margin-top:2px;">לפי שנת הפרויקט, כולל מה שעוד לא שולם${pa.proBono ? ` · בלי ${pa.proBono} פרו בונו` : ''}${paPrev.avg ? ` · ${billingYear - 1}: ${fmtMoney(paPrev.avg)}` : ''}</div></div>
       <div class="billing-stat" style="cursor:pointer;" onclick="setMonthFilter(${nowMonth})" title="לחצי לפירוט"><div class="billing-stat-val">${fmtMoney(totalThisMonth)}</div><div class="billing-stat-label">${months[nowMonth]} (החודש)</div></div>
       <div class="billing-stat" style="cursor:pointer;" onclick="setMonthFilter(${nowMonth>0?nowMonth-1:11})" title="לחצי לפירוט"><div class="billing-stat-val">${fmtMoney(totalLastMonth)}</div><div class="billing-stat-label">${months[nowMonth>0?nowMonth-1:11]} (חודש קודם)</div></div>
       ${billingYear==nowYear && prevYearToDate>0 ? `
@@ -5946,6 +5948,14 @@ function toggleUrgentFlag(id, ev) {
   p.flagUrgent = !p.flagUrgent;
   save(); renderProjects();
 }
+// Pro bono / barely-profitable projects (Karin, 2026-12-11): income still
+// counts everywhere, but projectYearAvg() leaves them out of the per-project average.
+function toggleProBono(id, on) {
+  const p = state.projects.find(x => x.id === id); if (!p) return;
+  p.proBono = !!on;
+  save(); renderProjects();
+  if (typeof renderBillingPage === 'function') renderBillingPage();
+}
 function boardCardHtml(p, fin) {
   const ddmm = d => new Date(d).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
   const rem = Math.max(0, (p.total || 0) - (p.edited || 0));
@@ -7007,6 +7017,9 @@ function renderBillingSection(p) {
   return `
     <div class="billing-section">
       <div class="proj-section-label">💰 גביה</div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);margin-bottom:8px;cursor:pointer;" title="פרויקט שנעשה כמעט בלי רווח (למשל לחברות). ההכנסה שלו נספרת כרגיל, אבל הוא לא נכנס לממוצע לפרויקט">
+        <input type="checkbox" ${p.proBono ? 'checked' : ''} onchange="toggleProBono(${p.id},this.checked)" /> פרו בונו · לא לספור בממוצע לפרויקט
+      </label>
 
       <div style="margin-bottom:10px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
