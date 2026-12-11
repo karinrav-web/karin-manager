@@ -2773,12 +2773,47 @@ function annualGoalNumbers(year) {
   const prevIncome = sumYear(recs, prev) + sumYear(extra, prev);
   const extraNames = [...new Set(extra.filter(r => (r.date||'').startsWith(y)).map(r => r.client || r.project).filter(Boolean))];
   const manual = (state.annualGoals||{})[y] || {};
+  const byShoot = incomeByProjectYear(y), prevByShoot = incomeByProjectYear(prev);
   return {
+    incomeByShoot: byShoot.total, incomeByShootOpen: byShoot.open, prevIncomeByShoot: prevByShoot.total,
     year: y, prev,
     shoots, shootsTarget: Number(manual.shoots) > 0 ? Number(manual.shoots) : prevShoots, shootsManual: Number(manual.shoots) > 0,
     income, incomeTarget: Number(manual.income) > 0 ? Number(manual.income) : prevIncome, incomeManual: Number(manual.income) > 0,
     incomeExtra, extraNames,
   };
+}
+
+// Income counted by the year the project was shot, not when it was paid
+// (Karin, 2026-12-11). A record linked to an app project goes to the project's
+// date; any other record keeps its own date (the imported Excel years have one
+// row per shoot, dated by the shoot). Money not paid yet is added from the
+// project itself, with the same rule as the open-billing panel (unpaid payers,
+// else the expected price; finished projects left out). Like the yearly goal,
+// "not work income" records (hiddenReason "other") are included.
+function projectOpenAmount(p) {
+  if (p.stage === 'done' || p.stage === 's-done') return 0;
+  const payers = p.payers || [];
+  const unpaid = payers.filter(x => !x.paid && x.type !== 'credit');
+  if (unpaid.length) return unpaid.reduce((s, x) => s + Math.round((Number(x.amount)||0) * 1.18), 0);
+  if (payers.some(x => x.paid)) return 0;
+  const vendorPaid = payers.filter(x => x.type === 'vendor').reduce((s, x) => s + (Number(x.amount)||0), 0);
+  const base = Math.max(0, (Number(p.billingBase)||0) + calcVendorBonus(p) + (Number(p.billingAdj)||0) - calcDiscount(p) - vendorPaid);
+  return Math.round(base * 1.18);
+}
+function incomeByProjectYear(y) {
+  y = String(y);
+  const byId = {};
+  (state.projects || []).forEach(p => { byId[p.id] = p; });
+  const extra = (state.billing || []).filter(r => r.dupHidden && r.hiddenReason === 'other');
+  let paid = 0;
+  [...getBillingRecords(), ...extra].forEach(r => {
+    const p = r.projectId != null ? byId[r.projectId] : null;
+    const d = (p && p.date) || r.date || '';
+    if (d.startsWith(y)) paid += Number(r.total) || 0;
+  });
+  let open = 0;
+  (state.projects || []).forEach(p => { if ((p.date || '').startsWith(y)) open += projectOpenAmount(p); });
+  return { paid, open, total: paid + open };
 }
 
 // Shoot days still ahead this year, from the purple events in Google Calendar
@@ -2829,8 +2864,22 @@ function renderAnnualGoals() {
   el.innerHTML =
     goalRowHtml('ימי צילום', g.shoots, g.shootsTarget, n => String(n), 'shoots', g.shootsManual, g.prev) +
     goalRowHtml('הכנסה שנתית', g.income, g.incomeTarget, fmtMoney, 'income', g.incomeManual, g.prev) +
-    (g.incomeExtra ? `<div style="font-size:11px;color:var(--text3);margin-top:-8px;">ההכנסה כוללת ${fmtMoney(g.incomeExtra)} שאינם מעבודה${g.extraNames.length ? ' (' + g.extraNames.join(', ') + ')' : ''}</div>` : '');
+    (g.incomeExtra ? `<div style="font-size:11px;color:var(--text3);margin-top:-8px;">ההכנסה כוללת ${fmtMoney(g.incomeExtra)} שאינם מעבודה${g.extraNames.length ? ' (' + g.extraNames.join(', ') + ')' : ''}</div>` : '') +
+    shootYearIncomeHtml(g);
   checkGoalCelebrations(g);
+}
+
+function shootYearIncomeHtml(g) {
+  const cur = g.incomeByShoot, prev = g.prevIncomeByShoot;
+  if (!prev) return '';
+  const diff = cur - prev;
+  const verdict = diff > 0
+    ? `<span style="color:#2D6A4F;font-weight:600;">מעל ${g.prev} ב-${fmtMoney(diff)}</span>`
+    : `<span style="color:var(--text2);">חסרים ${fmtMoney(-diff + 1)} כדי לעבור את ${g.prev}</span>`;
+  return `<div style="font-size:12px;margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--surface2);line-height:1.6;">
+    לפי תאריך הפרויקט, בלי קשר למתי שולם: <strong>${fmtMoney(cur)}</strong> ב-${g.year} מול ${fmtMoney(prev)} ב-${g.prev}<br>
+    ${g.incomeByShootOpen ? `כולל ${fmtMoney(g.incomeByShootOpen)} שעוד לא שולמו · ` : ''}${verdict}
+  </div>`;
 }
 
 function editAnnualGoal(kind) {
