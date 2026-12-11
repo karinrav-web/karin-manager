@@ -2894,7 +2894,7 @@ function renderAnnualGoals() {
   const g = annualGoalNumbers(Number(todayStr().slice(0,4)));
   el.innerHTML =
     goalRowHtml('ימי צילום', g.shoots, g.shootsTarget, n => String(n), 'shoots', g.shootsManual, g.prev) +
-    goalRowHtml('הכנסה שנתית', g.income, g.incomeTarget, fmtMoney, 'income', g.incomeManual, g.prev) +
+    goalRowHtml('הכנסה לפי פרויקט', g.income, g.incomeTarget, fmtMoney, 'income', g.incomeManual, g.prev) +
     shootYearIncomeHtml(g) +
     (g.incomeExtra ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;">ההכנסה כוללת ${fmtMoney(g.incomeExtra)} שאינם מעבודה${g.extraNames.length ? ' (' + g.extraNames.join(', ') + ')' : ''}</div>` : '');
   checkGoalCelebrations(g);
@@ -2902,8 +2902,7 @@ function renderAnnualGoals() {
 
 function shootYearIncomeHtml(g) {
   return `<div style="font-size:11px;color:var(--text3);margin-top:-8px;line-height:1.6;">
-    לפי תאריך הפרויקט${g.incomeOpen ? `, כולל ${fmtMoney(g.incomeOpen)} שעוד לא שולמו` : ''}.
-    לפי תאריך התשלום: ${fmtMoney(g.incomePaid)} ב-${g.year} מול ${fmtMoney(g.prevIncomePaid)} ב-${g.prev}
+    ${g.incomeOpen ? `כולל ${fmtMoney(g.incomeOpen)} שעוד לא שולמו. ` : ''}לפי תאריך התשלום: ${fmtMoney(g.incomePaid)} ב-${g.year} מול ${fmtMoney(g.prevIncomePaid)} ב-${g.prev}
   </div>`;
 }
 
