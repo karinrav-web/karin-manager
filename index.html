@@ -2835,7 +2835,9 @@ function projectYearAvg(y) {
     if (p && p.proBono) return;
     const d = (p && p.date) || r.date || '';
     if (!d.startsWith(y)) return;
-    const k = p ? 'p' + p.id : 'r' + r.id;
+    // group by projectId even when the project itself was deleted, so the
+    // payments of one project never count as several projects
+    const k = r.projectId != null ? 'p' + r.projectId : 'r' + r.id;
     val[k] = (val[k] || 0) + (Number(r.total) || 0);
   });
   (state.projects || []).forEach(p => {
