@@ -2773,12 +2773,15 @@ function annualGoalNumbers(year) {
   const prevIncome = sumYear(recs, prev) + sumYear(extra, prev);
   const extraNames = [...new Set(extra.filter(r => (r.date||'').startsWith(y)).map(r => r.client || r.project).filter(Boolean))];
   const manual = (state.annualGoals||{})[y] || {};
+  // The income goal counts by the project's year, not the payment date
+  // (Karin, 2026-12-11: payments come after the shoot, some vendors pay
+  // net+60). The paid-date numbers stay as incomePaid/prevIncomePaid.
   const byShoot = incomeByProjectYear(y), prevByShoot = incomeByProjectYear(prev);
   return {
-    incomeByShoot: byShoot.total, incomeByShootOpen: byShoot.open, prevIncomeByShoot: prevByShoot.total,
+    incomePaid: income, prevIncomePaid: prevIncome, incomeOpen: byShoot.open,
     year: y, prev,
     shoots, shootsTarget: Number(manual.shoots) > 0 ? Number(manual.shoots) : prevShoots, shootsManual: Number(manual.shoots) > 0,
-    income, incomeTarget: Number(manual.income) > 0 ? Number(manual.income) : prevIncome, incomeManual: Number(manual.income) > 0,
+    income: byShoot.total, incomeTarget: Number(manual.income) > 0 ? Number(manual.income) : prevByShoot.total, incomeManual: Number(manual.income) > 0,
     incomeExtra, extraNames,
   };
 }
@@ -2864,21 +2867,15 @@ function renderAnnualGoals() {
   el.innerHTML =
     goalRowHtml('ימי צילום', g.shoots, g.shootsTarget, n => String(n), 'shoots', g.shootsManual, g.prev) +
     goalRowHtml('הכנסה שנתית', g.income, g.incomeTarget, fmtMoney, 'income', g.incomeManual, g.prev) +
-    (g.incomeExtra ? `<div style="font-size:11px;color:var(--text3);margin-top:-8px;">ההכנסה כוללת ${fmtMoney(g.incomeExtra)} שאינם מעבודה${g.extraNames.length ? ' (' + g.extraNames.join(', ') + ')' : ''}</div>` : '') +
-    shootYearIncomeHtml(g);
+    shootYearIncomeHtml(g) +
+    (g.incomeExtra ? `<div style="font-size:11px;color:var(--text3);margin-top:2px;">ההכנסה כוללת ${fmtMoney(g.incomeExtra)} שאינם מעבודה${g.extraNames.length ? ' (' + g.extraNames.join(', ') + ')' : ''}</div>` : '');
   checkGoalCelebrations(g);
 }
 
 function shootYearIncomeHtml(g) {
-  const cur = g.incomeByShoot, prev = g.prevIncomeByShoot;
-  if (!prev) return '';
-  const diff = cur - prev;
-  const verdict = diff > 0
-    ? `<span style="color:#2D6A4F;font-weight:600;">מעל ${g.prev} ב-${fmtMoney(diff)}</span>`
-    : `<span style="color:var(--text2);">חסרים ${fmtMoney(-diff + 1)} כדי לעבור את ${g.prev}</span>`;
-  return `<div style="font-size:12px;margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--surface2);line-height:1.6;">
-    לפי תאריך הפרויקט, בלי קשר למתי שולם: <strong>${fmtMoney(cur)}</strong> ב-${g.year} מול ${fmtMoney(prev)} ב-${g.prev}<br>
-    ${g.incomeByShootOpen ? `כולל ${fmtMoney(g.incomeByShootOpen)} שעוד לא שולמו · ` : ''}${verdict}
+  return `<div style="font-size:11px;color:var(--text3);margin-top:-8px;line-height:1.6;">
+    לפי תאריך הפרויקט${g.incomeOpen ? `, כולל ${fmtMoney(g.incomeOpen)} שעוד לא שולמו` : ''}.
+    לפי תאריך התשלום: ${fmtMoney(g.incomePaid)} ב-${g.year} מול ${fmtMoney(g.prevIncomePaid)} ב-${g.prev}
   </div>`;
 }
 
