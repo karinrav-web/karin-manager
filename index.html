@@ -719,6 +719,25 @@
 .brand-band + .page, .brand-band ~ .page{padding-top:18px;}
 .brand-mark{direction:ltr;text-align:left;font-family:'Open Sans',sans-serif !important;font-stretch:75%;font-weight:300;font-size:30px;letter-spacing:.12em;line-height:1.05;color:var(--text);white-space:nowrap;}
 .brand-mark span{display:block;font-size:14px;letter-spacing:.01em;color:var(--text3);margin-top:4px;}
+/* כרטיס זיכוי ללקוחה — נפתח בלחיצה על זיכוי, לצילום מסך. תמיד בהיר, בכל ערכת צבעים */
+#credit-card-view{position:fixed;inset:0;z-index:210;background:#e9e7e4;overflow:auto;padding:20px 14px;}
+#credit-card-view[hidden]{display:none;}
+.ccv-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ccv-sheet{width:100%;max-width:440px;background:#fff;color:#1c1b1f;padding:26px 28px 20px;font-size:13px;line-height:1.4;}
+.ccv-sheet .brand-mark{color:#1c1b1f;text-align:center;margin-bottom:20px;} .ccv-sheet .brand-mark span{font-size:11px;color:#6b6870;}
+.ccv-label{font-size:13px;color:#5f5c64;} .ccv-name{font-size:20px;font-weight:600;line-height:1.25;}
+.ccv-sub{font-size:13px;color:#5f5c64;margin-top:2px;}
+.ccv-amount{font-size:38px;font-weight:600;line-height:1.1;margin-top:14px;font-variant-numeric:tabular-nums;}
+.ccv-vat{font-size:12px;color:#5f5c64;margin-bottom:4px;}
+.ccv-rows{margin-top:14px;border-top:1px solid #1c1b1f;}
+.ccv-row{display:flex;justify-content:space-between;gap:14px;padding:4px 0;border-bottom:1px solid #eceaee;}
+.ccv-row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ccv-row.b{font-weight:600;border-bottom-color:#1c1b1f;}
+.ccv-vend{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;padding:4px 0;font-size:11.5px;color:#4b4850;border-bottom:1px solid #eceaee;}
+.ccv-vend div{display:flex;justify-content:space-between;gap:6px;padding:1px 0;} .ccv-vend span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ccv-foot{margin-top:16px;font-size:11px;color:#6b6870;text-align:center;}
+.ccv-actions{margin-top:14px;display:flex;gap:8px;}
+.ccv-actions button{padding:9px 22px;font-size:14px;font-family:inherit;border:1px solid #1c1b1f;background:#1c1b1f;color:#fff;border-radius:4px;cursor:pointer;}
 .brand-mark.brand-mark-sm{font-size:20px;letter-spacing:.1em;}
 html[data-skin="ravenna"] .brand-band{display:none;}
 @media (max-width: 768px){ .brand-band{display:none;} }
@@ -1770,6 +1789,8 @@ html:not([data-skin]) .stage-btn{border-radius:2px;font-family:inherit;}
   </div>
 </div>
 
+<!-- כרטיס זיכוי ללקוחה (לצילום מסך) -->
+<div id="credit-card-view" role="dialog" aria-modal="true" aria-label="כרטיס זיכוי ללקוחה" hidden onclick="if(!event.target.closest('.ccv-sheet'))closeCreditCard()"></div>
 <!-- Credit Modal -->
 <div class="modal-bg" id="credit-modal" style="display:none;z-index:200">
   <div class="modal" style="max-width:400px">
@@ -7751,6 +7772,60 @@ function autoCreditDetailHtml({ p, d, missing }) {
     <button class="edit-btn" style="font-size:12px;margin-top:8px;" onclick="openProjectPanel(${p.id});setPanelTab('money')">פתחי את הפרויקט</button></div>`;
 }
 
+// כרטיס נקי ללקוחה: kind 'auto' = יתרת זכות של פרויקט (id של הפרויקט), 'manual' = זיכוי רשום
+function creditCardHtml(kind, id) {
+  const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const N = (n, sign) => `<bdi dir="ltr">${sign || ''}${Math.round(Math.abs(n)).toLocaleString()}</bdi> ₪`;
+  const day = iso => iso ? String(iso).slice(0, 10).split('-').reverse().join('.') : '';
+  const line = (label, val, b) => `<div class="ccv-row${b ? ' b' : ''}"><span>${label}</span><span>${val}</span></div>`;
+  let name, sub, amount, vat, rows = [];
+  if (kind === 'auto') {
+    const p = state.projects.find(p => p.id === id); const info = p && autoCreditInfo(p);
+    if (!info || info.missing.length) return '';
+    const d = info.d, c = d.calc;
+    name = p.client; amount = info.amount; vat = 'כולל מע״מ';
+    sub = [p.title, day(p.date)].filter(Boolean).join(' · ');
+    rows.push(line('מחיר בסיס', N(c.base)));
+    d.adjItems.filter(x => Number(x.amount)).forEach(x => rows.push(line(esc(x.desc || 'תוספת') + (x.unit ? ` (${x.qty || 1} × ${x.unit} ₪)` : ''), N(x.amount, Number(x.amount) < 0 ? '−' : '+'))));
+    if (c.vendorBonus) rows.push(line(`תוספת ספקים (${c.vendorCount})`, N(c.vendorBonus, '+')));
+    if (d.discount) rows.push(line('הנחה', N(d.discount, '−')));
+    rows.push(line('סה״כ הפרויקט לפני מע״מ', N(c.gross), true));
+    // הרבה ספקים: סכום אחד ופירוט בשני טורים, כדי שהכרטיס ייכנס לצילום מסך אחד בנייד
+    if (c.vendorPre.length > 5) {
+      rows.push(line(`תשלומי ספקים (${c.vendorPre.length})`, N(c.vendorPaid, '−')),
+        `<div class="ccv-vend">${c.vendorPre.map(v => `<div><span>${esc(v.name)}</span><span>${N(v.amount)}</span></div>`).join('')}</div>`);
+    } else c.vendorPre.forEach(v => rows.push(line('תשלום ספק: ' + esc(v.name), N(v.amount, '−'))));
+    if (d.creditTotal) rows.push(line('זיכוי קודם שקוזז', N(d.creditTotal, '−')));
+    if (c.clientPre < 0) {
+      rows.push(line('זיכוי לפני מע״מ', N(c.clientPre), true), line('מע״מ 18%', N(c.vat, '+')));
+      if (d.paidAmount) rows.push(line('שולם', N(d.paidAmount, '+')));
+    } else {
+      rows.push(line('לתשלום כולל מע״מ', N(c.clientWithVat), true), line('שולם', N(d.paidAmount, '−')));
+    }
+    rows.push(line('זיכוי כולל מע״מ', N(amount), true));
+  } else {
+    const c = (state.credits || []).find(c => c.id === id); if (!c) return '';
+    name = c.client; amount = Number(c.amount) || 0; vat = c.fromProject ? 'לפני מע״מ' : '';
+    sub = [c.note, day(c.date)].filter(Boolean).join(' · ');
+  }
+  return `<div class="ccv-wrap"><div class="ccv-sheet">
+    <div class="brand-mark brand-mark-sm">KARIN RAVENNA<span>Architecture &amp; Interior Design Photographer</span></div>
+    <div class="ccv-label">זיכוי עבור</div><div class="ccv-name">${esc(name)}</div>
+    ${sub ? `<div class="ccv-sub">${esc(sub)}</div>` : ''}
+    <div class="ccv-amount">${N(amount)}</div>${vat ? `<div class="ccv-vat">${vat}</div>` : ''}
+    ${rows.length ? `<div class="ccv-rows">${rows.join('')}</div>` : ''}
+    <div class="ccv-foot">קרין רבנה, צילום אדריכלות ועיצוב פנים</div>
+  </div><div class="ccv-actions"><button type="button" onclick="closeCreditCard()">סגירה</button></div></div>`;
+}
+function openCreditCard(kind, id) {
+  const html = creditCardHtml(kind, id); if (!html) return;
+  const el = document.getElementById('credit-card-view');
+  el.innerHTML = html; el.hidden = false; el.scrollTop = 0;
+  el.querySelector('button').focus({ preventScroll: true });
+}
+function closeCreditCard() { document.getElementById('credit-card-view').hidden = true; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCreditCard(); });
+
 function renderCreditsSection() {
   const el = document.getElementById('credits-list'); if (!el) return;
   const all = state.credits || [];
@@ -7774,14 +7849,15 @@ function renderCreditsSection() {
   const amt = (a, col) => `<span style="font-size:14px;font-weight:700;color:${col};">${fmtILS(a)}</span>`;
   const small = t => `<span style="font-size:11px;color:var(--text3);">${t}</span>`;
 
-  const autoRow = c => `<details><summary style="cursor:pointer;list-style:none;">${row(
+  const autoRow = c => `<details><summary style="cursor:pointer;list-style:none;"${c.missing.length ? '' : ` title="לחיצה פותחת כרטיס לצילום ושליחה ללקוחה" onclick="if(!event.target.closest('.cr-more')){event.preventDefault();openCreditCard('auto',${c.p.id})}"`}>${row(
       badge(c.missing.length ? 'לבדיקה' : 'זיכוי', c.missing.length ? '#9ca3af' : '#7c3aed') + `<span style="flex:1;font-size:13px;font-weight:500;">${c.p.client || ''}</span>` +
       (c.missing.length ? small(c.missing.join(' · ')) : amt(c.amount, '#7c3aed') + small('כולל מע״מ')) + small('מפרויקט: ' + (c.p.title || '')) +
-      `<span style="font-size:11px;background:#f3f0ff;color:#7c3aed;padding:2px 8px;border-radius:8px;font-weight:500;white-space:nowrap;">פירוט ▾</span>`)}</summary>${autoCreditDetailHtml(c)}</details>`;
+      `<span class="cr-more" style="font-size:11px;background:#f3f0ff;color:#7c3aed;padding:2px 8px;border-radius:8px;font-weight:500;white-space:nowrap;">פירוט ▾</span>`)}</summary>${autoCreditDetailHtml(c)}</details>`;
   const openHtml = autoCredits.map(autoRow).join('')
     + open.map(c => row(
       badge('זיכוי', '#7c3aed') + `<span style="flex:1;font-size:13px;font-weight:500;">${c.client}</span>` + amt(c.amount, '#7c3aed') + (c.note ? small(c.note) : '') +
-      `<button onclick="deleteCredit(${c.id})" style="width:20px;height:20px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:10px;color:var(--text3);">✕</button>`)).join('');
+      `<button onclick="event.stopPropagation();deleteCredit(${c.id})" style="width:20px;height:20px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:10px;color:var(--text3);">✕</button>`,
+      `cursor:pointer;" title="לחיצה פותחת כרטיס לצילום ושליחה ללקוחה" onclick="openCreditCard('manual',${c.id})`)).join('');
 
   const usedHtml = usedReg.map(c => row(
       badge('מומש', '#9ca3af') + `<span style="flex:1;font-size:13px;color:var(--text3);">${c.client}</span>` + amt(c.amount, '#9ca3af') +
@@ -7791,7 +7867,7 @@ function renderCreditsSection() {
       badge('מומש', '#9ca3af') + `<span style="flex:1;font-size:13px;color:var(--text3);">${c.client}</span>` + amt(c.amount, '#9ca3af') + small('קוזז בפרויקט ← ' + c.projTitle),
       'cursor:pointer;" onclick="openProjectPanel(' + c.id + ')')).join('');
 
-  el.innerHTML = (openHtml || '<div style="font-size:13px;color:var(--text3);padding:8px 0;">אין זיכויים פתוחים</div>')
+  el.innerHTML = (openHtml ? '<div style="font-size:12px;color:var(--text3);padding:2px 0 6px;">לחיצה על זיכוי פותחת כרטיס נקי לצילום מסך ולשליחה ללקוחה</div>' : '') + (openHtml || '<div style="font-size:13px;color:var(--text3);padding:8px 0;">אין זיכויים פתוחים</div>')
     + (autoDoubtful.length ? `<div style="margin-top:18px;font-size:13px;font-weight:600;color:var(--text2);">לא נספרו כזיכוי, חסרים פרטים בפרויקט</div>` + autoDoubtful.map(autoRow).join('') : '')
     + (usedHtml ? `<div style="margin-top:18px;font-size:13px;font-weight:600;color:var(--text3);">זיכויים שמומשו</div>` + `<div style="opacity:0.75;">${usedHtml}</div>` : '');
 }
