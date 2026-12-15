@@ -7718,13 +7718,46 @@ function deleteCredit(id) {
   save(); renderCreditsSection();
 }
 
+// יתרת זכות אוטומטית של פרויקט (כולל מע"מ), עם הסיבה אם אי אפשר לסמוך עליה:
+// בלי מחיר בסיס, או בלי שורת לקוח (ואז אין תוספת 500 לספק), כל תשלום נראה כמו זיכוי
+function autoCreditInfo(p) {
+  const d = _paymentExportData(p.id);
+  if (!d || d.remainAmount >= 0) return null;
+  const hasPayment = (p.payers || []).some(x => x.type === 'payment');
+  const missing = [];
+  if (!(Number(p.billingBase) > 0)) missing.push('לא הוזן מחיר לפרויקט');
+  if (!d.client && !hasPayment) missing.push('אין שורת לקוח בגביה, ולכן לא נוספו ₪500 לכל ספק');
+  return { p, d, amount: Math.abs(d.remainAmount), missing };
+}
+function autoCreditDetailHtml({ p, d, missing }) {
+  const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const c = d.calc;
+  const line = (label, n, sign = '', bold = false) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0;${bold ? 'font-weight:700;border-top:1px solid var(--border);margin-top:3px;' : ''}"><span>${label}</span><span dir="ltr">${sign}${fmtILS(Math.abs(n))}</span></div>`;
+  const signOf = n => n < 0 ? '−' : '';
+  const adj = Number(p.billingAdj) || 0;
+  const rows = [line('מחיר בסיס', c.base)];
+  if (adj) rows.push(line('תוספות' + (d.adjItems.some(x => x.desc) ? ' (' + esc(d.adjItems.map(x => x.desc).filter(Boolean).join(', ')) + ')' : ''), adj, signOf(adj)));
+  if (d.discount) rows.push(line('הנחה', d.discount, '−'));
+  if (c.vendorBonus) rows.push(line(`תוספת ספקים (${c.vendorCount} ספקים × ₪500${c.vendorBonus < c.vendorCount * 500 ? ', פחות עודף מתמונות בודדות' : ''})`, c.vendorBonus));
+  c.vendorPre.forEach(v => rows.push(line('ספק: ' + esc(v.name) + (v.paid ? '' : ' (עוד לא שילם)'), v.amount, '−')));
+  if (d.creditTotal) rows.push(line('זיכוי שכבר קוזז כאן', d.creditTotal, '−'));
+  rows.push(line('חלק הלקוח לפני מע״מ', c.clientPre, signOf(c.clientPre), true));
+  rows.push(line('חלק הלקוח כולל מע״מ', c.clientWithVat, signOf(c.clientWithVat)));
+  d.paymentRows.forEach(x => rows.push(line('שילם הלקוח: ' + esc(x.name) + (x.isCash ? ' (מזומן)' : ''), x.amount, '−')));
+  const clientPaid = d.paidAmount - d.paymentRows.reduce((s, x) => s + x.amount, 0);
+  if (clientPaid) rows.push(line('הלקוח סומן כשולם', clientPaid, '−'));
+  rows.push(line(missing.length ? 'תוצאה (לא אמינה, חסרים פרטים)' : 'זיכוי ללקוח כולל מע״מ', d.remainAmount, missing.length ? '−' : '', true));
+  return `<div style="max-width:520px;margin:4px 0 10px;padding:10px 14px;background:var(--surface2);border-radius:var(--radius-sm);font-size:12px;color:var(--text2);">${rows.join('')}
+    <button class="edit-btn" style="font-size:12px;margin-top:8px;" onclick="openProjectPanel(${p.id});setPanelTab('money')">פתחי את הפרויקט</button></div>`;
+}
+
 function renderCreditsSection() {
   const el = document.getElementById('credits-list'); if (!el) return;
   const all = state.credits || [];
   // פתוחים: זיכויים רשומים שלא מומשו + יתרות זכות אוטומטיות מפרויקטים
-  const autoCredits = state.projects
-    .map(p => { const d = _paymentExportData(p.id); return d && d.remainAmount < 0 ? { client: p.client, amount: Math.abs(d.remainAmount), projTitle: p.title } : null; })
-    .filter(Boolean);
+  const autoAll = state.projects.map(autoCreditInfo).filter(Boolean);
+  const autoCredits = autoAll.filter(c => !c.missing.length);
+  const autoDoubtful = autoAll.filter(c => c.missing.length);
   const open = all.filter(c => !c.used);
   // מומשו: זיכויים רשומים שסומנו כמומשים + קיזוזי זיכוי בפרויקטים שלא נלקחו מזיכוי רשום
   const usedReg = all.filter(c => c.used);
@@ -7741,9 +7774,11 @@ function renderCreditsSection() {
   const amt = (a, col) => `<span style="font-size:14px;font-weight:700;color:${col};">${fmtILS(a)}</span>`;
   const small = t => `<span style="font-size:11px;color:var(--text3);">${t}</span>`;
 
-  const openHtml = autoCredits.map(c => row(
-      badge('זיכוי', '#7c3aed') + `<span style="flex:1;font-size:13px;font-weight:500;">${c.client}</span>` + amt(c.amount, '#7c3aed') + small('מפרויקט: ' + c.projTitle) +
-      `<span style="font-size:10px;background:#f3f0ff;color:#7c3aed;padding:2px 7px;border-radius:8px;font-weight:500;">אוטומטי</span>`)).join('')
+  const autoRow = c => `<details><summary style="cursor:pointer;list-style:none;">${row(
+      badge(c.missing.length ? 'לבדיקה' : 'זיכוי', c.missing.length ? '#9ca3af' : '#7c3aed') + `<span style="flex:1;font-size:13px;font-weight:500;">${c.p.client || ''}</span>` +
+      (c.missing.length ? small(c.missing.join(' · ')) : amt(c.amount, '#7c3aed') + small('כולל מע״מ')) + small('מפרויקט: ' + (c.p.title || '')) +
+      `<span style="font-size:11px;background:#f3f0ff;color:#7c3aed;padding:2px 8px;border-radius:8px;font-weight:500;white-space:nowrap;">פירוט ▾</span>`)}</summary>${autoCreditDetailHtml(c)}</details>`;
+  const openHtml = autoCredits.map(autoRow).join('')
     + open.map(c => row(
       badge('זיכוי', '#7c3aed') + `<span style="flex:1;font-size:13px;font-weight:500;">${c.client}</span>` + amt(c.amount, '#7c3aed') + (c.note ? small(c.note) : '') +
       `<button onclick="deleteCredit(${c.id})" style="width:20px;height:20px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:10px;color:var(--text3);">✕</button>`)).join('');
@@ -7757,6 +7792,7 @@ function renderCreditsSection() {
       'cursor:pointer;" onclick="openProjectPanel(' + c.id + ')')).join('');
 
   el.innerHTML = (openHtml || '<div style="font-size:13px;color:var(--text3);padding:8px 0;">אין זיכויים פתוחים</div>')
+    + (autoDoubtful.length ? `<div style="margin-top:18px;font-size:13px;font-weight:600;color:var(--text2);">לא נספרו כזיכוי, חסרים פרטים בפרויקט</div>` + autoDoubtful.map(autoRow).join('') : '')
     + (usedHtml ? `<div style="margin-top:18px;font-size:13px;font-weight:600;color:var(--text3);">זיכויים שמומשו</div>` + `<div style="opacity:0.75;">${usedHtml}</div>` : '');
 }
 
