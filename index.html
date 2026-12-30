@@ -507,6 +507,9 @@
   }
   .lock-submit:hover { background:#245C43; }
   .lock-submit:disabled { background:var(--border2); cursor:not-allowed; }
+  .lock-google { width:100%; margin-top:10px; padding:11px; font:inherit; font-size:14px; border:1px solid var(--border2); border-radius:8px; background:transparent; color:var(--text); cursor:pointer; }
+  .lock-google:hover { background:var(--surface2); }
+  .lock-google:disabled { opacity:.6; cursor:default; }
   .lock-msg { font-size:12px; color:var(--urgent); min-height:18px; margin-top:8px; }
 
   /* Daily Report */
@@ -1363,6 +1366,7 @@ html:not([data-skin]) .stage-btn{border-radius:2px;font-family:inherit;}
         </div>
         <button class="lock-submit" id="lock-submit-btn" type="submit">כניסה</button>
       </form>
+      <button class="lock-google" id="lock-google-btn" type="button" onclick="googleSignIn()">כניסה עם Google</button>
     </div>
     <div class="lock-msg" id="lock-msg"></div>
   </div>
@@ -1616,6 +1620,8 @@ html:not([data-skin]) .stage-btn{border-radius:2px;font-family:inherit;}
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">אבטחה</div>
         <div style="max-width:320px;">
+          <button id="google-link-btn" onclick="linkGoogle()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text2);cursor:pointer;margin-bottom:6px;">חיבור חשבון Google לכניסה</button>
+          <div id="google-link-msg" role="status" style="font-size:12px;color:var(--text2);margin-bottom:6px;"></div>
           <button onclick="changePin()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);cursor:pointer;margin-bottom:6px;">שנה קוד גישה</button>
           <button onclick="resetAll()" style="width:100%;padding:7px;font-size:12px;font-family:'Rubik',sans-serif;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text3);cursor:pointer;">מחק הכל</button>
         </div>
@@ -2028,6 +2034,73 @@ async function pinSubmit() {
   }
 }
 
+/* Google sign-in. The Google account must first be linked from Settings (linkGoogle) while
+   signed in with the password: that keeps the same Firebase uid, which the DB rules check,
+   and keeps the password working. */
+function googleProvider() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ login_hint: FB_EMAIL, prompt: 'select_account' });
+  return provider;
+}
+const isOwnerEmail = e => (e || '').toLowerCase() === FB_EMAIL;
+function googleErrText(e) {
+  const c = e && e.code;
+  if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return 'החלון נסגר לפני סיום הכניסה';
+  if (c === 'auth/popup-blocked') return 'הדפדפן חסם את החלון של Google. אפשרי חלונות קופצים ונסי שוב';
+  if (c === 'auth/operation-not-allowed') return 'כניסה עם Google עוד לא מופעלת ב-Firebase';
+  if (c === 'auth/unauthorized-domain') return 'כתובת האתר לא מאושרת ב-Firebase';
+  if (c === 'auth/credential-already-in-use') return 'חשבון Google הזה כבר מחובר למשתמש אחר ב-Firebase';
+  if (c === 'auth/network-request-failed') return 'אין חיבור לאינטרנט, נסי שוב';
+  return 'הפעולה עם Google נכשלה' + (c ? ' (' + c + ')' : '');
+}
+
+async function googleSignIn() {
+  const btn = document.getElementById('lock-google-btn');
+  const msg = document.getElementById('lock-msg');
+  msg.textContent = '';
+  btn.disabled = true;
+  try {
+    // success is handled by the onAuthStateChanged listener below, which also signs out any other account
+    const res = await firebase.auth().signInWithPopup(googleProvider());
+    if (!isOwnerEmail(res.user.email)) msg.textContent = 'החשבון הזה לא מורשה להיכנס';
+  } catch(e) {
+    console.warn('Google sign-in error', e);
+    msg.textContent = googleErrText(e);
+  }
+  btn.disabled = false;
+}
+
+function googleLinked(user) {
+  return !!user && user.providerData.some(p => p.providerId === 'google.com');
+}
+function renderGoogleLink() {
+  const btn = document.getElementById('google-link-btn');
+  const linked = googleLinked(firebase.auth().currentUser);
+  btn.textContent = linked ? '✓ חשבון Google מחובר' : 'חיבור חשבון Google לכניסה';
+  btn.disabled = linked;
+}
+async function linkGoogle() {
+  const user = firebase.auth().currentUser;
+  const msg = document.getElementById('google-link-msg');
+  if (!user) return;
+  msg.textContent = '';
+  try {
+    const res = await user.linkWithPopup(googleProvider());
+    const g = res.user.providerData.find(p => p.providerId === 'google.com');
+    if (!g || !isOwnerEmail(g.email)) {
+      // a different Google account was picked: it must not become a way in
+      await res.user.unlink('google.com');
+      msg.textContent = 'נבחר חשבון Google אחר, ולכן הוא לא חובר. בחרי את ' + FB_EMAIL;
+    } else {
+      msg.textContent = 'החשבון חובר. הסיסמה עדיין עובדת';
+    }
+  } catch(e) {
+    console.warn('Google link error', e);
+    msg.textContent = googleErrText(e);
+  }
+  renderGoogleLink();
+}
+
 async function pinUnlock() {
   const pwVal = document.getElementById('lock-input').value;
   if (pwVal && window.PasswordCredential) {
@@ -2058,7 +2131,7 @@ async function pinUnlock() {
 // session left over from before this upgrade — by signing it out, which
 // re-fires this listener with user=null and shows the lock screen.
 firebase.auth().onAuthStateChanged(user => {
-  if (user && !user.isAnonymous && user.email === FB_EMAIL) { pinUnlock(); load(); }
+  if (user && !user.isAnonymous && user.email === FB_EMAIL) { pinUnlock(); renderGoogleLink(); load(); }
   else if (user) { firebase.auth().signOut(); }
 });
 
