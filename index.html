@@ -937,10 +937,10 @@ html[data-skin="dark"] :is([style*="color:#1a1a2e" i],[style*="color:#666" i],[s
 .gt-in.goal input{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
 .gt-foot{font-size:12px;font-weight:600;}
 .gt-status.ok{color:var(--accent);}
-#page-morning .morning-grid{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;}
+#page-morning .morning-grid{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px;}
 #page-morning .morning-col{width:auto !important;min-width:0 !important;flex:none !important;}
 #page-morning .col-resizer{display:none;}
-#mcol-left{order:1;} #mcol-right{order:2;} #mcol-today{order:3;}
+#mcol-right{order:1;} #mcol-today{order:2;}
 .today-sofar .ts-nums{display:flex;gap:24px;margin-bottom:10px;flex-wrap:wrap;}
 .today-sofar .ts-nums div{display:flex;flex-direction:column;}
 .today-sofar .ts-nums b{font-size:20px;color:var(--text);}
@@ -1212,7 +1212,6 @@ html:not([data-skin]) #page-morning :is(.ps-urgent,#panel-tasks .legend-dot[styl
 html:not([data-skin]) #page-morning .badge.b-urgent{color:var(--cc-late);}
 /* the three bottom cards: a colour rule on top */
 html:not([data-skin]) #page-morning .morning-grid > *{--cc-card:var(--fb-line2);}
-html:not([data-skin]) #page-morning #mcol-left{--cc-card:var(--cc-task);}
 html:not([data-skin]) #page-morning #mcol-right{--cc-card:var(--cc-late);}
 html:not([data-skin]) #page-morning #mcol-today{--cc-card:var(--cc-goal);}
 html:not([data-skin]) #page-morning .morning-grid :is(.card,.urgency-card){border-top:3px solid var(--cc-card);}
@@ -1323,6 +1322,23 @@ html:not([data-skin]) .pp-stat-v{font-weight:300;font-stretch:75%;font-size:34px
 html:not([data-skin]) .pp-tab.active,html:not([data-skin]) .pp-tab.on{color:var(--text);border-bottom-color:var(--text);}
 html:not([data-skin]) .stage-btn{border-radius:2px;font-family:inherit;}
 .material-symbols-outlined.ti{font-size:16px;line-height:1;vertical-align:-3px;}
+/* Tasks band (2026-12-31): full width right under the metrics, above the reels */
+#panel-tasks{margin:0 0 14px;padding:16px 20px;border-top:3px solid var(--normal);}
+.tb-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin-bottom:10px;}
+#page-morning #panel-tasks .card-title{margin:0;font-size:20px;}
+#panel-tasks .tb-count{font-size:13px;font-weight:400;color:var(--text3);margin-inline-start:6px;}
+#panel-tasks .legend{margin:0;}
+#panel-tasks .tb-head .add-btn{width:auto;margin:0;margin-inline-start:auto;padding:6px 14px;}
+#panel-tasks .task-text{font-size:15px;font-weight:600;}
+#panel-tasks .task-text.done{font-weight:400;}
+.task-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:8px 32px;align-items:start;}
+.task-group-label{font-size:12px;font-weight:600;color:var(--text3);padding:4px 0;border-bottom:1px solid var(--border);}
+.task-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 32px;}
+#panel-tasks .task-row:last-child{border-bottom:1px solid var(--border);}
+.tasks-done{margin-top:12px;font-size:13px;color:var(--text3);}
+.tasks-done summary{cursor:pointer;width:fit-content;}
+html:not([data-skin]) #page-morning #panel-tasks{margin-bottom:44px;border:1px solid var(--fb-line2);border-top:3px solid var(--cc-task);border-radius:2px;background:#fff;padding:20px 24px;}
+@media (max-width: 768px){ html:not([data-skin]) #page-morning #panel-tasks{margin-bottom:32px;padding:16px;} }
 .task-open{font-size:13px !important;color:var(--text3);margin-inline-start:2px;}
 .ud-check{font-size:30px;line-height:1;}
 .customize-btn .material-symbols-outlined{font-size:16px;vertical-align:-3px;}
@@ -1402,46 +1418,39 @@ html:not([data-skin]) .stage-btn{border-radius:2px;font-family:inherit;}
         <div class="metric-card metric-card-icon"><div class="metric-icon-circle" style="background:#fdf0ec;"><span class="material-symbols-outlined" style="color:var(--accent);">flag</span></div><div><div class="metric-val" id="m-goal-total">0</div><div class="metric-label">יעד יומי</div></div></div>
       </div>
       <div class="today-split">
+      <div class="card" id="panel-tasks">
+        <div class="tb-head">
+          <div class="card-title">משימות <span class="tb-count" id="tasks-count"></span></div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--urgent)"></div>דחוף</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--high)"></div>גבוה</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--normal)"></div>רגיל</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--low)"></div>נמוך</div>
+          </div>
+          <button class="add-btn" onclick="toggleEl('add-task-form')">+ הוסף משימה</button>
+        </div>
+        <div id="add-task-form" class="hidden">
+          <div class="form-row">
+            <input type="text" id="nt-text" placeholder="תיאור המשימה" style="flex:2;min-width:160px" />
+            <select id="nt-client"><option value="">לקוח</option></select>
+            <input type="text" id="nt-stage" placeholder="קטגוריה (אופציונלי)" style="width:140px" />
+            <select id="nt-priority">
+              <option value="urgent">דחוף</option>
+              <option value="high">גבוה</option>
+              <option value="normal" selected>רגיל</option>
+              <option value="low">נמוך</option>
+            </select>
+            <button class="btn-save" onclick="addTask()">שמור</button>
+          </div>
+        </div>
+        <div id="tasks-list"></div>
+      </div>
       <div class="card reels-card" id="reels-band">
         <div class="reels-head"><div class="card-title" style="margin-bottom:0;">רילסים</div><span class="reels-count" id="reels-count"></span></div>
         <div id="reels-list"></div>
       </div>
       <div id="report-top" style="margin-bottom:14px;"></div>
       <div class="morning-grid">
-        <div class="morning-col" id="mcol-left"
-             ondragover="colDragOver(event,this)" ondrop="colDrop(event,this)" ondragleave="colDragLeave(event,this)">
-          <div class="card morning-panel" id="panel-tasks" draggable="true"
-               ondragstart="panelDragStart(event,this)" ondragend="panelDragEnd()" style="flex:1;min-height:80px">
-            <div class="panel-handle">⠿⠿⠿</div>
-            <div class="legend" style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)">
-              <div class="legend-item"><div class="legend-dot" style="background:var(--urgent)"></div>דחוף</div>
-              <div class="legend-item"><div class="legend-dot" style="background:var(--high)"></div>גבוה</div>
-              <div class="legend-item"><div class="legend-dot" style="background:var(--normal)"></div>רגיל</div>
-              <div class="legend-item"><div class="legend-dot" style="background:var(--low)"></div>נמוך</div>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-              <div class="card-title" style="margin-bottom:0;">משימות — ממוינות לפי עדיפות</div>
-            </div>
-            <div id="tasks-list"></div>
-            <button class="add-btn" onclick="toggleEl('add-task-form')">+ הוסף משימה</button>
-            <div id="add-task-form" class="hidden">
-              <div class="form-row">
-                <input type="text" id="nt-text" placeholder="תיאור המשימה" style="flex:2;min-width:160px" />
-                <select id="nt-client"><option value="">לקוח</option></select>
-                <input type="text" id="nt-stage" placeholder="קטגוריה (אופציונלי)" style="width:140px" />
-                <select id="nt-priority">
-                  <option value="urgent">דחוף</option>
-                  <option value="high">גבוה</option>
-                  <option value="normal" selected>רגיל</option>
-                  <option value="low">נמוך</option>
-                </select>
-                <button class="btn-save" onclick="addTask()">שמור</button>
-              </div>
-            </div>
-            <div class="panel-resize-handle" onmousedown="startPanelResize(event,this)">— — —</div>
-          </div>
-        </div>
-        <div class="col-resizer" onmousedown="startColResize(event)" title="גרור לשינוי רוחב"><span class="col-resizer-bar"></span></div>
         <div class="morning-col" id="mcol-today"><div id="report-bottom"></div></div>
         <div class="morning-col" id="mcol-right"
              ondragover="colDragOver(event,this)" ondrop="colDrop(event,this)" ondragleave="colDragLeave(event,this)">
@@ -5628,7 +5637,7 @@ function loadDashboardSettings() {
         const pid = typeof entry === 'string' ? entry : entry.id;
         const fb  = typeof entry === 'object' ? entry.flexBasis : '';
         const panel = document.getElementById(pid);
-        if (!panel) return;
+        if (!panel || pid === 'panel-tasks') return; // tasks have a fixed band now
         col.appendChild(panel);
         if (fb) { panel.style.flexBasis = fb; panel.style.flexGrow = '0'; panel.style.flexShrink = '0'; }
       });
@@ -5652,7 +5661,7 @@ function buildTasksHtml() {
   const byGroup = {};
   TASK_GROUPS.forEach(g => byGroup[g.key] = []);
 
-  [...state.tasks]
+  state.tasks.filter(t => !t.done)
     .sort((a,b) => PORDER[a.priority] - PORDER[b.priority])
     .forEach(t => {
       const k = known.has(t.stage) ? t.stage : '_other';
@@ -5674,15 +5683,15 @@ function buildTasksHtml() {
     </div>`;
   };
 
-  return TASK_GROUPS.map(g => {
-    const tasks = byGroup[g.key];
-    if (!tasks.length) return '';
-    return `<div style="margin-bottom:10px;">
-      <div style="font-size:11px;font-weight:600;color:var(--text3);padding:4px 0 4px 2px;border-bottom:1px solid var(--border);margin-bottom:4px;letter-spacing:0.03em;">${g.label}</div>
-      ${tasks.map(taskRow).join('')}
-    </div>`;
-  }).join('') || '<div style="color:var(--text3);font-size:13px;padding:8px 0;text-align:center;">אין משימות</div>';
+  const groups = TASK_GROUPS.filter(g => byGroup[g.key].length).map(g => `<div>
+      <div class="task-group-label">${g.label}</div>
+      <div class="task-rows">${byGroup[g.key].map(taskRow).join('')}</div>
+    </div>`).join('');
+  const done = state.tasks.filter(t => t.done);
+  return (groups ? `<div class="task-groups">${groups}</div>` : '<div style="color:var(--text3);font-size:13px;padding:8px 0;">אין משימות פתוחות</div>')
+    + (done.length ? `<details class="tasks-done" ${tasksDoneOpen ? 'open' : ''} ontoggle="tasksDoneOpen=this.open"><summary>הושלמו (${done.length})</summary><div class="task-rows">${done.map(taskRow).join('')}</div></details>` : '');
 }
+let tasksDoneOpen = false; // keeps the finished-tasks list open across re-renders
 
 function renderTasks() {
   document.getElementById('m-projects').textContent = state.projects.filter(p=>['send','wait','edit','deliver','notes'].includes(p.stage)).length;
@@ -5695,6 +5704,8 @@ function renderTasks() {
   document.getElementById('m-goal-total').textContent = gm.goal;
 
   document.getElementById('tasks-list').innerHTML = buildTasksHtml();
+  const openTasks = state.tasks.filter(t => !t.done).length;
+  document.getElementById('tasks-count').textContent = openTasks === 1 ? 'אחת פתוחה' : openTasks ? `${openTasks} פתוחות` : '';
 }
 
 function toggleTask(id) { const t=state.tasks.find(t=>t.id===id); if(t){t.done=t.done?0:1;save();renderTasks();renderReport();} }
